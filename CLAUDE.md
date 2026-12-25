@@ -343,163 +343,43 @@ type `rain` or `jar`, tap the title three times, or add `?rain` / `?jar`.
 - Saves under `htg.jars2` in `localStorage`; `legal.html` §8 discloses it.
   The old game's `htg-jars-best` is neither read nor written.
 
-## Hex Street (`street.js`, `street.html`) — the open-world drift game
+## Hex Street (`street/`, `street.html`) — the open-world drift game
 
-Open-world night drive through a low-poly Canberra, linked from the home
-footer and from Suit Purge. It replaced the closed-circuit time attack in
-November 2026 (the owner asked for an open world; a request to port a
-commercial open-world game from a reverse-engineered repo was declined:
-no such source exists for that title and the assets are not ours to ship).
-Same rules as the other two games: nothing downloaded, no third-party
-assets. **No real car names, badges or liveries** — the cars are "V6
-Sedan" and "I6 Ute", unbadged bodies in the two requested styles (wedge
-nose, six-window sedan; round nose, single-cab ute). **The map is public
-places and street names only**: Parliamentary Triangle, Lake Burley
-Griffin, Civic, Braddon, Kingston, Russell, Anzac Parade, Black Mountain,
-Mount Ainslie, the avenues and roundabouts, at about one third scale.
-Every building is invented; no business, institution, brand or person is
-named or drawn (the tower is "the tower on Black Mountain", never a
-telco's name), and `legal.html` §5 says so — keep that wording.
+A 3D open-world night drive through a stylised Canberra, linked from the
+home footer and the arrow chain. It replaced the first version
+(`street.js`, raw WebGL) in December 2026; that one is in the history
+before this change. **No real car names, badges, liveries or copied body
+shapes. The map is public places and street names only**, at about one
+third scale: every building is invented; no business, institution, brand
+or person is named or drawn (the tower is "the tower on Black Mountain",
+never a telco's name), and `legal.html` §5 says so — keep that wording.
+No third-party art or sound. three.js (MIT) is the one library.
 
-- **World data:** `ROADS` (name, half width, points, loop) and `LAKE`
-  (polygon) at the top of the file; `ring()`/`ray()`/`toward()` build the
-  circles and avenues off `CITY`, `CAP`, `RUS`, `WAR`. Roads are
-  Catmull-Rom polylines sampled every 2 m into a 16 m grid (`rgrid`).
-  **Junctions are found from the geometry, not declared:** a sample that
-  lies within another road's half width is "covered", covered samples are
-  clustered by union-find, each cluster becomes a plain asphalt patch
-  (`patches`, drawn as a fan at y = 0.02) and the road quads under it are
-  not drawn. Add a road and its junctions appear; nothing else to wire.
-  A road that should end on a ring must end on the ring's centreline
-  (`toward(centre, ..., radius)`), or it gets no patch.
-- **Surfaces:** `surfaceAt` is asphalt within `hw + 0.9` of a sample or
-  inside a patch, grass otherwise; grass takes 40 % of an axle's grip and
-  adds drag (`car.sf` / `car.sr`, one step lagged). Samples inside the lake
-  polygon are bridges: they get rails and the old lateral barrier clamp.
-  Off a bridge or over a bank the car is `wet`, sinks for 1.6 s and resets
-  to the nearest road.
-- **Collision:** buildings and monuments are oriented boxes, trees and
-  islands and hills are discs, all in a 32 m grid (`ogrid`; discs wider
-  than a cell go in `bigDiscs`). Two discs over the axles are pushed out
-  per step with a yaw impulse (`pushOut`). The map edge is `BOUND`.
-- **Renderer:** raw WebGL1, one program, 13 floats per vertex
-  (pos, normal, uv, colour + seed, material id). Road markings, light
-  pools, building windows and neon are drawn in the fragment shader from
-  uv, so the whole city is one static buffer (~500 k vertices; the
-  mirror pass draws it twice). Road vertex colour carries `[hw, patch]`:
-  the shader reads the half width from it (avenues over 8.5 m get a
-  grassed median and lane dashes) and a patch flag that drops markings.
-  `MAT.WATER` is the lake: near black, the mirrored city showing through
-  while the mirror pass is on. `MAT` ids must match the `vM<n.5` ladder
-  in `FS`.
-- **Per-object seeds are quantised in the shader** (`floor(vC.a*997.0+0.5)`).
-  Hashing the raw interpolated varying amplified float jitter into
-  per-pixel noise on every window.
-- **Frame:** scene to an offscreen target (sky, the city mirrored in y, the
-  ground / water / roads blended over it for the wet look, the city, cars,
-  the checkpoint beacon), then bloom at quarter size and a composite pass
-  with edge anti-aliasing, speed blur and vignette. Attribute slots are
-  fixed (`bindAttribLocation`), and `fullscreen()` disables slots 1-4
-  before each post pass.
-- **`quality` steps down by itself**: after 2.5 s of frames over 30 ms it
-  drops the mirror pass, then renders at 0.7 scale. Never remove it; the
-  full pipeline is too heavy for a weak phone.
-- **Sprints (`ROUTES`):** drive through a gate (two purple pillars) to
-  start; checkpoints are 18 m circles in order, the next one shown as a
-  green beacon; a loop route finishes back at its gate. Best time and
-  ghost per car per route in `localStorage` (`htg.street.<car>.<route>`);
-  `legal.html` §7 discloses it. Straying 650 m from the next checkpoint
-  or pressing Reset cancels the sprint. Checkpoints should sit on
-  straights, never on a ring, and a route that turns at a junction wants
-  a checkpoint there (a straight line between two checkpoints is not
-  always a road).
-- **Drift:** angle × speed while sideways, ×2 inside a small ring
-  (`zoneMul`), banked to cash (points / 6, `bankDrift()`) when the slide
-  ends clean, lost on a hit. Sprints pay $400, +$300 for a best.
-- **Drift feel (owner feedback: "momentum is to carry while off gas, not
-  just stop"):** past about 10 degrees of slip, 62% of the speed the tyres
-  scrub is given back, throttle cuts rear lateral grip so a slide holds,
-  and the handbrake only uses half the rear's grip to slow the car.
-- **Drift assist (`car.da`, `car.bt` in `stepCar`) — the part that makes it
-  driftable on a keyboard.** Owner said "the drifting physics are still
-  wrong" three times; measured with on/off inputs the cause was plain: a
-  handbrake flick at 86 km/h produced 10 degrees and no slide, holding
-  opposite lock ran away to a spin, and power-over spun to 73 degrees. A
-  slide is now flown by angle. Handbrake + a steering key (or any slide past
-  15 degrees) engages `da`; the held steering key asks for about 39 degrees
-  toward that side (17 off the throttle, 0 on the brake), no key lets it
-  fall at 0.5 rad/s, the other key swings it across. A PD yaw moment holds
-  `beta` on `bt`, the rear runs at reduced lateral grip, and the front
-  wheels are steered for the player onto the travel direction plus a few
-  degrees into the corner (visible opposite lock). Grip driving never trips
-  it. **Check with on/off inputs, not a smooth controller** (a controller
-  hides exactly this): handbrake 0.4 s + steer + throttle from 86 km/h must
-  reach 30 degrees by 1 s and hold 37-41 above 85 km/h; releasing the key
-  must straighten in about 1.5 s; the other key must settle on the far side
-  within 1.5 s; full lock + throttle with no handbrake at 80 km/h must stay
-  under 9 degrees; pursuit laps of State Circle, London Circuit and Capital
-  Circle must leave `da` at 0 and never leave the asphalt.
-- **Handbrake + throttle is a clutch kick (`kick` in `stepCar`), never a
-  lock:** the rears are driven at 1.6× into wheelspin with lateral grip at
-  0.5 (the throttle grip cut does not stack on it), so the car keeps
-  driving through the slide (owner report: "I use the handbrake and drive
-  forward into the slide and the car stops moving" — the lock used to
-  override the throttle). Handbrake alone still locks and slows. Add the
-  brake and it is a brake stand (`burnout`): fronts hold at 28%, the
-  low-speed rolling blend is mostly off, the car creeps and swings on the
-  spot. Yaw damping doubles past 40° of slip so a held slide settles at
-  45-60° instead of spinning. Check: from 70 km/h, handbrake + full
-  throttle + counter-steer must stay above 65 km/h for 4 s. The rear
-  wheels draw from their own `rearRot` (frozen on the handbrake,
-  over-spun on wheelspin).
-- **Driveline figures are the real cars'**: gear ratios, axle ratio, tyre
-  radius and torque curve. The sedan must upshift near 66 / 124 / 202 km/h.
-  The automatic barely engine-brakes; do not put coasting drag back.
-- **Exit goes to the game's own menu** (`toMenu()`), not to the home page:
-  that is where the garage is. Exit, Reset and the HUD are hidden while the
-  stage has `.is-menu`.
-- **The countdown parks the car** (`IDLE` has `hold: true`, handbrake, no
-  brake). It used to hold the brake, and brake at a standstill selects
-  reverse, so every run started rolling backwards. Reverse now needs the
-  brake held for 0.45 s at a standstill.
-- **Frames are interpolated** between 120 Hz physics ticks (`px`, `pz`,
-  `ppsi`). Without it a 144 Hz display stutters.
-- **Engine voice:** one `PeriodicWave` oscillator at the engine-cycle
-  frequency (rpm / 120). Harmonic 6 is the firing note; the V6 voice leans
-  on harmonics 3 and 9 for its burble, the inline six on 6, 12 and 18.
-  Nobody has heard this through the sandbox: tune it from owner feedback.
+- **The page is a shell**, as Hex Keep: Play un-hides `#stage`, a fixed
+  full-window layer, and only then loads `street/` in order. Bump `V` in
+  that script when a file in `street/` changes. Exit on the title goes to
+  `data-exit`; without that attribute there is no Exit button.
+- **Files (`street/js/`):** `map.js` (roads, lake, landmarks),
+  `physics.js` (tyres, suspension, engine, diff at 720 Hz; `aid()` is the
+  Assisted help), `garage.js` (cars, parts, kits, set-up), `hero.js` (car
+  bodies, paint, dents), `cars.js` (wheels, shadows, glow), `world.js` /
+  `look.js` / `render.js` / `fx.js` (picture), `life.js` (traffic),
+  `events.js` (sprints, drift runs, duels, roundabouts), `controls.js`
+  (keys, touch, tilt, controllers), `ui.js` / `screens.js` (canvas HUD),
+  `game.js` / `boot.js` (flow, saving).
+- **Check handling with on/off keys, not a smooth controller** (a
+  controller hides faults). In Assisted, five entries must each hold a
+  slide (handbrake, clutch kick, weight shift, brake tap, power) and a lane
+  change or a held corner on the throttle must stay under 8 degrees.
+- **`G.tune`** steps quality down by itself on slow frames. Never remove it.
+- New decoration in `world.js` uses `rn2`, its own random source; an extra
+  call on the main one moves the whole town.
 - **Arrow chain:** the top-line arrows run HTG → Roster → Music → Gallery →
   The Sequence → Suit Purge → Hex Street → Hex Keep → Tax Season → Contact → HTG, back and forward.
   A new standalone page goes into that chain on both neighbours.
-- **Phones:** portrait uses the shared 68dvh stage; a phone on its side
-  (`max-height: 520px` landscape) gets a full-screen stage with the minimap
-  top-centre so it clears the pads. `frameStage()` scrolls the stage fully
-  on screen when a run starts.
-- **Garage:** `PARTS` × three levels, folded into a car's figures by
-  `tuned()`; `stepCar` only reads the tuned spec. Cash lives in
-  `localStorage` (`htg.street.garage`) and is in-game only: never attach
-  real money to it.
-- **Physics:** 120 Hz bicycle model in `stepCar` — magic-formula lateral
-  force, longitudinal load transfer, friction circle on the driven axle,
-  engine torque curve through an automatic gearbox, handbrake. Side-positive
-  convention: a car's side vector is the driver's right, and steer, slip
-  and lateral force are positive that way.
-- **The limit balance is tuned, not accidental.** Per-car `gf` / `gr` grip
-  bias (sedan 0.95 / 1.06; the ute 0.93 / 1.12, because its empty tub made
-  it undriveable at the sedan's bias), the steering lock is capped at the Ackermann angle for the tightest
-  corner the tyres can hold plus peak slip, and yaw is damped once the car
-  is properly sideways. Without those three the car spun at half lock.
-- **Check handling and the map after any change** with `?streetdebug=1`,
-  which exposes `window.__street` (`stepCar`, `step` = one game step,
-  `placeAt`, `nearestRoad`, `surfaceAt`, `pushOut`, `roads`, `patches`,
-  `ROUTES`): drive the three sprints with a pursuit controller over
-  road-following waypoints in a headless page and confirm both cars finish
-  (about 63 s, 115 s and 55 s at a 32 m/s cap) without leaving the asphalt.
-- Headless Chromium renders it with SwiftShader at about 4 fps, so
-  real-time keyboard tests crawl: wait on `__street.state` rather than a
-  timeout, and position the car through `placeAt`.
-- The HUD place label (`#streetPlace`) is the nearest road's name — a
-  geographic name, the one bit of text the game shows while driving.
+- Cash is in-game only: never attach real money to it. Saved in
+  `localStorage` `hexstreet.v2`, disclosed in `legal.html` §8. Cash from
+  the old garage (`htg.street.garage`) is carried over once.
 
 ## Hex Keep (`keep/`, `keep.html`) — the tower defence
 

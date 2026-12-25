@@ -3,15 +3,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <title>Hex Street — HTG</title>
-  <meta name="description" content="Hex Street — a free open-world browser drift game by HTG, Hex The Government. A low-poly Canberra at night in a V6 sedan or an I6 ute." />
+  <meta name="description" content="Hex Street — a free 3D open-world browser drift game by HTG, Hex The Government. A stylised Canberra at night, four cars, controllers supported." />
   <meta name="theme-color" content="#1f0335" />
   <link rel="manifest" href="site.webmanifest" />
   <link rel="author" href="humans.txt" />
   <meta property="og:title" content="Hex Street — HTG" />
-  <meta property="og:description" content="Open-world night drifting through a low-poly Canberra in a V6 sedan or an I6 ute. A free browser game by HTG." />
+  <meta property="og:description" content="Open-world night drifting through a stylised Canberra in four unbadged cars. A free 3D browser game by HTG." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.htg.productions/street.html" />
   <meta property="og:site_name" content="HTG — Hex The Government" />
@@ -25,7 +25,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
   <link rel="canonical" href="https://www.htg.productions/street.html" />
   <meta name="twitter:title" content="Hex Street — HTG" />
-  <meta name="twitter:description" content="Open-world night drifting through a low-poly Canberra in a V6 sedan or an I6 ute. A free browser game by HTG." />
+  <meta name="twitter:description" content="Open-world night drifting through a stylised Canberra in four unbadged cars. A free 3D browser game by HTG." />
   <!-- schema.org structured data for search engines and AI agents. Static on
        purpose: most crawlers never run render.js. Keep it in step with
        config.js and the page copy; never add a title, date or name that
@@ -43,7 +43,7 @@
         "name": "Hex Street",
         "url": "https://www.htg.productions/street.html",
         "image": "https://www.htg.productions/assets/og/htg.png",
-        "description": "Open-world browser drift game: a low-poly Canberra at night in a V6 sedan or an I6 ute, with three sprints run against the ghost of your best time. City, cars, shaders and sound are generated in code at runtime; no downloads, no third-party assets, no real car names or badges.",
+        "description": "Open-world browser drift game in 3D: a stylised Canberra at night in a V6 sedan, an I6 ute, a turbo van or a turbo coupe, with Assisted and Sim handling, sprints, drift runs, six duels and a garage. City, cars and sound are generated in code at runtime, drawn with the open-source three.js library. No real car names or badges.",
         "genre": [
           "Racing",
           "Driving"
@@ -85,7 +85,7 @@
         "@id": "https://www.htg.productions/street.html",
         "url": "https://www.htg.productions/street.html",
         "name": "Hex Street — HTG",
-        "description": "Hex Street, the HTG open-world drift game set in a low-poly Canberra. Free, dependency-free, original cars and city.",
+        "description": "Hex Street, the HTG open-world drift game set in a stylised Canberra. Free, original cars and city.",
         "isPartOf": {
           "@id": "https://www.htg.productions/#website"
         },
@@ -157,52 +157,22 @@
     .about { max-width: 68ch; margin: 3rem auto 2rem; padding: 0 1.25rem; font-size: 0.78rem; line-height: 1.75; color: #8f8f8f; letter-spacing: 0.02em; text-align: center; }
     .about a { color: inherit; }
   
-    .street-stage .game-canvas { image-rendering: auto; }
-    .street-stage .game-canvas.is-playing { cursor: default; }
-    .street-cars { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
-    .street-cars .game-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-    .street-map { position: absolute; right: 0.6rem; bottom: 0.6rem; width: 132px; height: 108px; pointer-events: none; opacity: 0.9; }
-    .street-pads { position: absolute; inset: 0; pointer-events: none; display: none; }
-    .street-stage.is-live .street-pads { display: block; }
-    .street-pad { position: absolute; bottom: 0.9rem; width: 68px; height: 68px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55); background: rgba(255, 255, 255, 0.14); color: var(--text); font-family: inherit; font-size: 0.6rem; letter-spacing: 0.12rem; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
-    .street-pad:active { background: rgba(180, 120, 255, 0.4); }
-    #streetLeft { left: 0.8rem; } #streetRight { left: calc(0.8rem + 78px); }
-    #streetGas { right: 0.8rem; } #streetBrake { right: calc(0.8rem + 78px); }
-    #streetHb { right: 0.8rem; bottom: calc(0.9rem + 78px); width: 56px; height: 56px; }
-    #streetNos { right: calc(0.8rem + 78px); bottom: calc(0.9rem + 78px); width: 56px; height: 56px; }
-    .street-place { position: absolute; left: 0.8rem; bottom: 0.7rem; margin: 0; display: none; font-size: 0.62rem; letter-spacing: 0.16rem; text-transform: uppercase; color: var(--dim); pointer-events: none; }
-    .street-stage.is-live .street-place { display: block; }
-    @media (pointer: coarse) { .street-stage.is-live .street-place { display: none; } }
-    .street-toast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); margin: 0; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(14, 14, 14, 0.8); color: var(--accent); font-size: 0.72rem; letter-spacing: 0.14rem; white-space: nowrap; pointer-events: none; }
-    .street-stage .game-overlay { overflow-y: auto; align-content: safe center; gap: 0.6rem; background: linear-gradient(rgba(6, 6, 10, 0.62), rgba(6, 6, 10, 0.12) 42%, rgba(6, 6, 10, 0.2) 60%, rgba(6, 6, 10, 0.78)); }
-    .street-cars .game-chip:disabled { opacity: 0.45; cursor: default; }
-    .street-stage.is-menu #streetExit, .street-stage.is-menu #streetReset, .street-stage.is-menu .game-hud { display: none; }
-    @media (max-width: 820px) and (orientation: portrait) { .street-cash { display: none; } }
-    #streetCash { color: var(--accent); }
-    .street-pad { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-    @media (pointer: fine) { .street-pads { display: none !important; } }
-    /* a phone on its side: the stage takes the whole screen */
-    @media (max-height: 520px) and (orientation: landscape) {
-      .game-stage.street-stage { height: 100vh; height: 100dvh; aspect-ratio: auto; }
-      .game-stage.street-stage .street-map { top: 3.3rem; right: auto; bottom: auto; left: 50%; transform: translateX(-50%); width: 96px; height: 80px; }
-      .game-stage.street-stage .game-bar,
-      .game-stage.street-stage .game-canvas.is-playing ~ .game-bar { top: 3.3rem; left: 0.6rem; right: auto; bottom: auto; }
-      .street-stage .game-overlay { gap: 0.4rem; padding: 0.6rem; }
-      .street-stage .game-overlay .game-keys, .street-stage .game-overlay .game-lead, .street-stage .game-overlay > .game-kicker:first-child { display: none; }
-      .street-stage .game-overlay h2 { font-size: 1.5rem; }
-      .street-pad { width: 60px; height: 60px; bottom: 0.7rem; }
-      #streetRight { left: calc(0.8rem + 70px); } #streetBrake { right: calc(0.8rem + 70px); }
-      #streetHb { bottom: calc(0.7rem + 68px); width: 50px; height: 50px; } #streetNos { right: calc(0.8rem + 70px); bottom: calc(0.7rem + 68px); width: 50px; height: 50px; }
-    }
-    @media (max-width: 820px) {
-      .street-map { top: 8.4rem; bottom: auto; width: 96px; height: 80px; }
-      .street-stage .game-overlay { gap: 0.45rem; padding: 0.8rem; }
-      .street-stage .game-overlay .game-keys, .street-stage .game-overlay .game-lead { display: none; }
-      .street-stage .game-overlay h2 { font-size: 1.9rem; }
-      .street-cars .game-chip { min-height: 34px; padding: 0 0.6rem; font-size: 0.56rem; letter-spacing: 0.08rem; }
-      .game-stage.street-stage .game-bar,
-      .game-stage.street-stage .game-canvas.is-playing ~ .game-bar { top: 5.5rem; left: 0.6rem; right: auto; bottom: auto; }
-    }
+    .street-stage { background: #0e0718 url("street/poster.jpg") center / cover; }
+    .street-stage .game-overlay { background: radial-gradient(circle at center, rgba(14, 7, 24, 0.6), rgba(14, 7, 24, 0.22)); }
+    .street-stage .game-lead { color: var(--text); text-shadow: 0 1px 8px #0e0718; }
+    /* The game: a full-window layer that stays empty until Play. */
+    @font-face { font-family: "Barlow Condensed"; src: url("street/BarlowCondensed-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Barlow Condensed"; src: url("street/BarlowCondensed-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Barlow Condensed"; src: url("street/BarlowCondensed-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+    html.street-on, html.street-on body { overflow: hidden; overscroll-behavior: none; }
+    #stage { position: fixed; inset: 0; z-index: 9999; background: #0e0718; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    #stage[hidden] { display: none; }
+    #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+    #safe { position: fixed; inset: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    #boot { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; background: #0e0718; color: #b9a6d6; font: 600 18px "Barlow Condensed", "Arial Narrow", sans-serif; }
+    #boot[hidden] { display: none; }
+    #boot b { font: 400 clamp(46px, 14vw, 92px)/1 "New Rocker", serif; margin: 0 0 14px; color: #f5efff; }
+    #boot p { margin: 0; }
   </style>
 </head>
 <body data-rain="purple">
@@ -221,53 +191,14 @@
 
     <main>
     <div class="game-stage street-stage">
-      <canvas id="streetCanvas" class="game-canvas" role="img" aria-label="Hex Street"></canvas>
-
-      <div class="game-hud" id="streetHud" aria-hidden="true">
-        <div class="hud-cell"><span>km/h</span><b id="hudSpeed">0</b></div>
-        <div class="hud-cell"><span>Gear</span><b id="hudGear">1</b></div>
-        <div class="hud-cell"><span>Sprint</span><b id="hudLap">--</b></div>
-        <div class="hud-cell"><span>Best</span><b id="hudBest">--</b></div>
-        <div class="hud-cell"><span>Drift</span><b id="hudDrift">0</b></div>
-        <div class="hud-cell street-cash"><span>Cash</span><b id="hudCash">$0</b></div>
-        <div class="hud-cell" id="hudNosCell" hidden><span>N2O</span><b id="hudNos">100</b></div>
-      </div>
-
-      <p class="street-toast" id="streetToast" aria-live="polite" hidden></p>
-      <p class="street-place" id="streetPlace" aria-hidden="true"></p>
-
-      <canvas id="streetMap" class="street-map" width="264" height="216" aria-hidden="true"></canvas>
-
-      <div class="street-pads" aria-hidden="true">
-        <button class="street-pad" id="streetLeft" type="button" tabindex="-1">◄</button>
-        <button class="street-pad" id="streetRight" type="button" tabindex="-1">►</button>
-        <button class="street-pad" id="streetBrake" type="button" tabindex="-1">BRK</button>
-        <button class="street-pad" id="streetGas" type="button" tabindex="-1">GAS</button>
-        <button class="street-pad" id="streetHb" type="button" tabindex="-1">HB</button>
-        <button class="street-pad" id="streetNos" type="button" tabindex="-1" hidden>N2O</button>
-      </div>
-
-      <div class="game-overlay" id="streetOverlay">
+      <div class="game-overlay">
         <p class="game-kicker">HTG</p>
-        <h2 id="streetOverlayTitle">HEX STREET</h2>
-        <p class="game-lead" id="streetOverlayText">Canberra, after dark.</p>
-        <div class="street-cars">
-          <button class="game-chip" type="button" data-street-car="sedan" aria-pressed="true">V6 Sedan</button>
-          <button class="game-chip" type="button" data-street-car="ute" aria-pressed="false">I6 Ute</button>
-        </div>
+        <h2>HEX STREET</h2>
+        <p class="game-lead">Canberra, after dark.</p>
         <button class="btn btn-primary" type="button" id="streetPlay">Play</button>
-        <p class="game-kicker">Garage <b id="streetCash">$0</b></p>
-        <div class="street-cars" id="streetShop"></div>
-        <p class="game-keys"><b>Desktop</b> WASD or arrows &middot; Space handbrake &middot; Shift nitrous &middot; R reset &middot; Esc pause. <b>Pad</b> stick, triggers, A handbrake, X nitrous. <b>Phone</b> on-screen pads.</p>
-      </div>
-
-      <div class="game-bar">
-        <button class="game-chip" type="button" id="streetReset">Reset</button>
-        <button class="game-chip" type="button" id="streetExit">Exit</button>
-        <button class="game-chip" type="button" id="streetMute" aria-pressed="false">Sound on</button>
       </div>
     </div>
-    <p class="about">Hex Street is a free open-world browser drift game by HTG — Hex The Government. A low-poly Canberra at night, at about one third scale: the Parliamentary Triangle, Lake Burley Griffin and its two bridges, Civic, Braddon, Kingston, Russell, Anzac Parade, Black Mountain and Mount Ainslie, and the roundabouts. Two rear-wheel-drive cars: a sky blue V6 sedan and an inline-six ute. Three sprints run against the ghost of your own best time; slides pay drift points, doubled on a roundabout. Every slide pays when it ends clean and each sprint pays on the finish; Exit returns to the garage: exhaust, turbo, gearbox, tyres, weight, brakes and nitrous, three levels each. The city, both cars, the lighting and the engine sound are generated in code at runtime; nothing is downloaded and no real car names or badges are used. Also by HTG: <a href="game.html">Suit Purge</a>, <a href="keep.html">Hex Keep</a> and <a href="tax.html">Tax Season</a>.</p>
+    <p class="about">Hex Street is a free 3D open-world browser drift game by HTG — Hex The Government. A stylised Canberra at night, at about one third scale: the Parliamentary Triangle, Lake Burley Griffin and its two bridges, Civic, Braddon, Kingston, Russell, Anzac Parade, Black Mountain and Mount Ainslie, and the roundabouts. Four rear-wheel-drive cars: a V6 sedan, an inline-six ute, a turbo van and a turbo coupe. Assisted or Sim handling, with keyboard, touch, tilt or controller. Sprints, drift runs and six duels pay in-game cash for upgrades, body parts, paint and liveries. Progress is kept on your device. The city, cars and sound are generated in code at runtime, and no real car names or badges are used. Also by HTG: <a href="game.html">Suit Purge</a>, <a href="keep.html">Hex Keep</a> and <a href="tax.html">Tax Season</a>.</p>
     </main>
 
     <footer class="standalone-foot">
@@ -277,7 +208,26 @@
     <script>(function(){var y=document.getElementById('legal-year');if(y)y.textContent=new Date().getFullYear();})();</script>
   </div>
 
-  <script src="street.js"></script>
+  <div id="stage" data-exit="index.html" hidden>
+    <canvas id="gl"></canvas><canvas id="hud" tabindex="0" role="application" aria-label="Hex Street. Arrow keys and Enter work the menus. Driving: W A S D or arrows, Space is the handbrake, F is the clutch, E and Q change gear, Shift is nitrous, R puts you back on the road, M is the map, Escape pauses."></canvas>
+    <div id="safe"></div>
+    <div id="boot"><b>Hex Street</b><p id="msg">Turning the street lights on</p></div>
+  </div>
+  <script>
+    /* Nothing of the game loads until Play: three.js alone is 650 KB. Bump V on every change to street/. */
+    (function () {
+      var play = document.getElementById('streetPlay'), stage = document.getElementById('stage'), V = '20261225';
+      play.addEventListener('click', function () {
+        play.disabled = true; stage.hidden = false;
+        document.documentElement.classList.add('street-on'); document.body.classList.add('game-active');
+        ['vendor/three.min', 'js/map', 'js/physics', 'js/garage', 'js/look', 'js/world', 'js/cars', 'js/hero', 'js/render', 'js/fx', 'js/life', 'js/events', 'js/audio', 'js/ui', 'js/game', 'js/controls', 'js/screens', 'js/boot'].forEach(function (n) {
+          var s = document.createElement('script'); s.src = 'street/' + n + '.js?v=' + V; s.async = false;
+          s.onerror = function () { document.getElementById('boot').hidden = false; document.getElementById('msg').textContent = 'The game did not load. Check the connection and reload.'; };
+          document.body.appendChild(s);
+        });
+      });
+    })();
+  </script>
   <script src="matrix.js"></script>
   <script src="config.js?v=20260922"></script>
   <script src="analytics.js"></script>
