@@ -3,11 +3,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="color-scheme" content="dark" />
   <title>Jars — HTG</title>
   <meta name="description" content="Jars — catch the rain, sell the jars, hold the fort. A browser game by HTG. All characters are fictional." />
-  <meta name="theme-color" content="#1f0335" />
+  <meta name="theme-color" content="#150a24" />
   <link rel="manifest" href="site.webmanifest" />
   <link rel="author" href="humans.txt" />
   <meta property="og:title" content="Jars — HTG" />
@@ -43,7 +43,7 @@
         "name": "Jars",
         "url": "https://www.htg.productions/rain.html",
         "image": "https://www.htg.productions/assets/og/htg.png",
-        "description": "Browser catch-and-defend game built on the site's glyph rain: catch the rain in a jar, sell full jars, spend the cash on walls and turrets, hold the fort against endless waves. Everything is drawn and sounded in code at runtime; no downloads, no third-party assets. Enemies are the same four fictional class archetypes as Suit Purge. No real person is named, depicted or targeted.",
+        "description": "3D browser catch-and-defend game built on the site's glyph rain: catch the rain in a jar, then drop full jars as bombs, load them into guns or sell them for in-game cash. Five places with their own weather, five bosses, storm levels and an endless mode. Models and sound are made in code at runtime. Enemies are fictional class archetypes. No real person is named, depicted or targeted.",
         "genre": [
           "Tower defense",
           "Political satire"
@@ -75,7 +75,7 @@
         "@id": "https://www.htg.productions/rain.html",
         "url": "https://www.htg.productions/rain.html",
         "name": "Jars — HTG",
-        "description": "Jars, the HTG rain-catching fort game. Free, dependency-free, fictional enemies only.",
+        "description": "Jars, the HTG rain-catching fort game. Free, fictional enemies only.",
         "isPartOf": {
           "@id": "https://www.htg.productions/#website"
         },
@@ -111,104 +111,58 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="assets/htg-mark.svg" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
-  <script>document.documentElement.classList.add('js');</script>
-  <!-- Self-hosted (assets/fonts/fonts.css): New Rocker display=block, Plex Mono
-       display=swap — keep that split, see CLAUDE.md. Only the block face is
-       preloaded; it is the one that gates heading paint. -->
+  <!-- Self-hosted: New Rocker and Plex Mono are the site's own faces, Plex Sans Condensed is Jars only. -->
   <link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/NewRocker-Regular.woff2" />
   <link rel="stylesheet" href="assets/fonts/fonts.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="jars/fonts.css" />
+  <!-- The game owns the whole screen, so style.css is not loaded here. -->
   <style>
-    :root {
-      --bg: #1f0335;
-      --bg-soft: #10011c;
-      --line: rgba(180, 120, 255, 0.20);
-      --line-strong: rgba(180, 120, 255, 0.45);
-      --line-neutral: rgba(180, 120, 255, 0.12);
-      --accent: #b478ff;
-      --accent-soft: #2a0b40;
-      --shadow: 0 0 0 1px rgba(180, 120, 255, 0.18), 0 24px 60px rgba(0, 0, 0, 0.6);
-      --ink: var(--text);
-      --dim: var(--muted);
-    }
-    .standalone-shell { position: relative; z-index: 2; width: min(72rem, 92vw); margin: 0 auto; padding: 1.4rem 0 3rem; }
-    .standalone-topline { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0 1.6rem; font-size: 0.72rem; letter-spacing: 0.14em; font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--ink); }
-    .standalone-topline a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); padding: 0.6rem 0 2px; display: inline-block; }
-    .standalone-topline a:hover { border-color: var(--accent); color: var(--accent); }
-    .standalone-topline .tag { color: var(--dim); letter-spacing: 0.3em; text-transform: uppercase; }
-    .standalone-head { padding-bottom: 1.4rem; }
-    .standalone-head h1 { font-family: "New Rocker", "IBM Plex Mono", serif; font-weight: 400; font-size: clamp(2.2rem, 8vw, 4.5rem); text-shadow: 0 0 34px rgba(180, 120, 255, 0.35); }
-    .standalone-head p { max-width: 44rem; margin-top: 0.8rem; color: var(--dim); font-size: 0.95rem; }
-    .standalone-foot { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: 0.74rem; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-    .standalone-foot a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
-    .standalone-foot a:hover { border-color: var(--accent); color: var(--accent); }
-    @media (max-width: 560px) { .standalone-foot { flex-direction: column; } }
-  
-    .about { max-width: 68ch; margin: 3rem auto 2rem; padding: 0 1.25rem; font-size: 0.78rem; line-height: 1.75; color: #8f8f8f; letter-spacing: 0.02em; text-align: center; }
-    .about a { color: inherit; }
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #150a24; color: #f5eeff; font: 600 18px "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    #stage { position: fixed; inset: 0; touch-action: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+    #boot { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; background: #150a24; padding: 24px; }
+    #boot p { margin: 0; color: #c9a4ff; }
+    #boot .big { font: 400 clamp(72px, 24vw, 140px)/1 "New Rocker", Georgia, serif; margin: 0 0 14px; color: #f5eeff; }
+    #boot[hidden], #site[hidden] { display: none; }
+    /* Way out, over the title screen only: boot.js hides it once you leave that screen */
+    #site { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 8px; font-size: 14px; pointer-events: none; }
+    #site a { pointer-events: auto; color: #f5eeff; text-decoration: none; padding: 12px 8px; text-shadow: 0 1px 4px #150a24, 0 0 10px #150a24; }
+    #site a:hover, #site a:focus-visible, #site a:active { color: #ffd24a; }
+    @media (min-aspect-ratio: 19/20) { #site { left: auto; gap: 8px; } }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   </style>
 </head>
-<body data-rain="purple">
-  <canvas id="matrix-rain" aria-hidden="true"></canvas>
-  <div class="standalone-shell">
-    <div class="standalone-topline">
-      <a href="game.html">← Suit Purge</a>
-      <span class="tag">Hex The Government</span>
-      <a href="index.html">HTG →</a>
-    </div>
+<body>
+  <main>
+    <h1 class="vh">Jars</h1>
+    <div id="stage"><canvas id="gl"></canvas><canvas id="hud" tabindex="0" role="application" aria-label="Jars. Arrow keys and Enter work the menus. In the storm: A and D move the jar, Space lets a full jar go, 1 to 6 choose which, C corks early, P pauses."></canvas></div>
+    <p class="vh">Jars is a free browser catch-and-defend game by HTG — Hex The Government, played on the site's glyph rain. Fiction. No real person is depicted.</p>
+  </main>
+  <nav id="site" aria-label="HTG" hidden>
+    <a href="game.html">← Suit Purge</a>
+    <a href="legal.html#satire">Fiction notice</a>
+    <a href="index.html">HTG →</a>
+  </nav>
+  <div id="boot"><p class="big" aria-hidden="true">Jars</p><p id="msg">Seeding the clouds</p></div>
+  <noscript><p>Jars needs JavaScript. <a href="index.html">HTG</a></p></noscript>
 
-    <header class="standalone-head">
-      <h1>JARS</h1>
-      <p class="game-disclaimer">Fiction. No real person is depicted. <a href="legal.html#satire">Satire notice</a>.</p>
-    </header>
-
-    <main>
-    <div class="game-stage jar-stage">
-      <canvas id="jarCanvas" class="game-canvas" role="img" aria-label="Jars"></canvas>
-
-      <div class="game-hud" id="jarHud" aria-hidden="true">
-        <div class="hud-cell"><span>Cash</span><b id="hudCash">$0</b></div>
-        <div class="hud-cell"><span>Jars</span><b id="hudJars">0</b></div>
-        <div class="hud-cell"><span>Fort</span><b id="hudFort">200/200</b></div>
-        <div class="hud-cell"><span>Wave</span><b id="hudWave">1</b></div>
-      </div>
-
-      <div class="game-overlay" id="jarOverlay">
-        <p class="game-kicker">HTG</p>
-        <h2 id="jarOverlayTitle">JARS</h2>
-        <p class="game-lead" id="jarOverlayText">Catch the rain. Sell the jars. Hold the fort.</p>
-        <button class="btn btn-primary" type="button" id="jarPlay">Play</button>
-        <p class="game-keys" id="jarKeys"><b>Desktop</b> mouse or A/D move the jar &middot; S sells &middot; 1&ndash;5 buy &middot; click the ground to throw a jar &middot; Esc pause. <b>Phone</b> drag to move &middot; tap the ground to throw.</p>
-      </div>
-
-      <div class="jar-shop" id="jarShop" hidden></div>
-
-      <div class="game-bar">
-        <button class="game-chip jar-sell" type="button" id="jarSell" hidden>Sell</button>
-        <button class="game-chip" type="button" id="jarExit">Exit</button>
-        <button class="game-chip" type="button" id="jarMute" aria-pressed="false">Sound on</button>
-      </div>
-    </div>
-    <p class="about">Jars is a free browser catch-and-defend game by HTG — Hex The Government, played on the site's glyph rain. Catch the rain in a jar, sell full jars for cash, and buy walls, a turret, a wider rim, denser rain and a better market to hold the fort against endless waves. Drawn and sounded in code at runtime; nothing is downloaded.</p>
-    </main>
-
-    <footer class="standalone-foot">
-      <span>© <span id="legal-year">2026</span> ABRAXAS · HTG — <a href="legal.html">Legal &amp; Privacy</a></span>
-      <span><a href="game.html">Suit Purge</a> · <a href="index.html">HTG</a> · <a href="legal.html#satire">Fiction notice</a></span>
-    </footer>
-    <script>(function(){var y=document.getElementById('legal-year');if(y)y.textContent=new Date().getFullYear();})();</script>
-  </div>
-
-  <script src="rain.js"></script>
-  <script>
-    (function () {
-      var exitBtn = document.getElementById('jarExit');
-      if (exitBtn) exitBtn.addEventListener('click', function () {
-        window.location.href = 'game.html';
-      });
-    })();
-  </script>
-  <script src="matrix.js"></script>
+  <!-- Bump ?v= on every change to jars/, so nobody runs new files against old cached ones. -->
+  <script src="jars/vendor/three.min.js?v=20261225"></script>
+  <script src="jars/js/data.js?v=20261225"></script>
+  <script src="jars/js/sim.js?v=20261225"></script>
+  <script src="jars/js/boss.js?v=20261225"></script>
+  <script src="jars/js/bot.js?v=20261225"></script>
+  <script src="jars/js/render.js?v=20261225"></script>
+  <script src="jars/js/kit.js?v=20261225"></script>
+  <script src="jars/js/models.js?v=20261225"></script>
+  <script src="jars/js/world.js?v=20261225"></script>
+  <script src="jars/js/fx.js?v=20261225"></script>
+  <script src="jars/js/view.js?v=20261225"></script>
+  <script src="jars/js/audio.js?v=20261225"></script>
+  <script src="jars/js/ui.js?v=20261225"></script>
+  <script src="jars/js/main.js?v=20261225"></script>
+  <script src="jars/js/screens.js?v=20261225"></script>
+  <script src="jars/js/boot.js?v=20261225"></script>
   <script src="config.js?v=20260922"></script>
   <script src="analytics.js"></script>
 </body>
