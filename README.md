@@ -46,7 +46,7 @@ Four games ship inside the site. Every wall, sprite, weapon and sound is generat
 
 [![Hex Street](docs/screenshots/hex-street.jpg)](https://www.htg.productions/street.html)
 
-**Hex Keep** — tower defence on a night field: Archer, Hex, Bombard, Totem and Ballista, three levels each, against endless waves of a marching court. [`keep.js`](keep.js)
+**Hex Keep** — 3D tower defence on three.js: seven towers with two upgrade branches each, six roads with a boss on each, spells, permanent upgrades and an endless mode, against a marching court that dresses for whatever you lean on. [`keep/`](keep/)
 
 [![Hex Keep](docs/screenshots/hex-keep.jpg)](https://www.htg.productions/keep.html)
 
@@ -80,7 +80,7 @@ config.js             content: links, the Sequence, gallery, shop, contact
 render.js             builds markup from config.js
 script.js             nav, reveals, lightbox, contact form
 matrix.js             glyph rain
-game.js  rain.js  street.js  keep.js   the games
+game.js  rain.js  street.js  keep/   the games
 desk.js               service desks
 style.css             one stylesheet for every page
 

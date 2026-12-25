@@ -27,7 +27,7 @@ Deployed by GitHub Pages straight from `main` (see `CNAME`). Merging to
 | `game.js` | Suit Purge — the in-page shooter. Self-contained IIFE. |
 | `worker/` | Cloudflare Worker + KV for the Suit Purge shared highscores. Not served by Pages. |
 | `analytics.js` | Loads Cloudflare Web Analytics only when `config.analytics.cloudflareToken` is set. Off by default; enabling it changes `legal.html` §6/§7 (see the comment in `config.js`). |
-| `keep.js`, `keep.html` | Hex Keep — the tower defence. Self-contained IIFE. |
+| `keep/`, `keep.html` | Hex Keep — the 3D tower defence. Plain scripts on `window.HK`, three.js r160 beside them. |
 | `tax.js`, `tax.html` | Tax Season — the lane runner. Self-contained IIFE. |
 | `rain.js`, `rain.html` | Jars — the second hidden game, on the rain. Self-contained IIFE. Unlocked only from `game.html`. |
 | `index.html` | Desktop page: hero, roster, music, gallery, donation + legal footer. Everything else is a standalone page. The hero is a full-screen gate (`body.hero-gate`, `script.js`): the page is locked on it until the first wheel / swipe / tap / key, which scrolls to the roster. |
@@ -498,39 +498,34 @@ telco's name), and `legal.html` §5 says so — keep that wording.
 - The HUD place label (`#streetPlace`) is the nearest road's name — a
   geographic name, the one bit of text the game shows while driving.
 
-## Hex Keep (`keep.js`, `keep.html`) — the tower defence
+## Hex Keep (`keep/`, `keep.html`) — the tower defence
 
-An original tower defence, linked from the home footer and the arrow chain
-(after Hex Street). The owner first asked for a remake of a commercial
-tower defence dressed in another commercial game's icons, graphics and
-weapon stats; both halves were declined (not ours to copy or ship) and
-this is the original built instead. **Do not port either game's towers,
-upgrade trees, maps, rounds, names, items or art into it.** Same rules as
-the other games: nothing downloaded, no third-party assets, **no real
-person**.
+An original 3D tower defence, linked from the home footer and the arrow
+chain (after Hex Street). It replaced the flat canvas version (`keep.js`)
+in December 2026; that one is in the history before this change. The owner
+first asked for a remake of a commercial tower defence dressed in another
+commercial game's icons, graphics and weapon stats; both halves were
+declined (not ours to copy or ship). **Do not port either game's towers,
+upgrade trees, maps, rounds, names, items or art into it.** No third-party
+art or sound, **no real person**. three.js (MIT) is the one library on the
+site and `legal.html` §5 names it.
 
-- **Towers (`TOWERS`):** Archer, Hex (splash, ignores armour), Bombard
-  (big splash), Totem (slow aura; level 3 also burns), Ballista (line
-  pierce). Three levels each; a tower sells for 70% of what was spent.
-- **Marchers (`ENEMIES`):** Courtier, Merchant (fast), Knight (armour),
-  King (every fifth wave, one more each time; totems slow him half as
-  much). Four fictional medieval archetypes; `legal.html` §5 names them.
-- **All rules run in landscape cell units (16 × 9).** A stage taller than
-  wide is drawn transposed; only `toScreenX/Y` and `toCell` know. The road
-  is `WAY`; `blocked` (road, keep, its two flanking cells) is derived from
-  it, so a new road needs nothing else wired.
-- **`resize()` measures the HUD, the bar and the shop row** and fits the
-  field between them; `start()` sets chip labels before `resize()`, as in
-  Jars. The field is a static buffer repainted only on resize.
-- **Fixed 60 Hz step with an accumulator**; x2 speed runs two steps a
-  frame. HUD and chips only write to the DOM on change.
-- **Balance check:** `?keepdebug=1` exposes `window.__keep` (`step`,
-  `place`, `sendWave`, `select`, `upgrade`, `S`). A greedy bot (24 towers
-  along the road, cheapest upgrade first) should hold wave 5's first king
-  most runs and fall between waves 30 and 35; a player who builds nothing
-  falls on wave 2. `hpScale` is touchy: `0.2 / 1.06` killed the bot by
-  wave 8, `0.14 / 1.045` never touched it before 30.
-- Best run in `localStorage` (`htg.keep.best`); `legal.html` §8 discloses it.
+- **The page is a shell.** `keep.html` keeps the head, heading, fiction
+  notice and footer; Play un-hides `#stage`, a fixed full-window layer, and
+  only then loads `keep/*.js` in order. Bump `V` in that script when a file
+  in `keep/` changes. Exit on the title goes to `data-exit`.
+- **Files:** `data.js` (every number, tower, marcher, map and wave),
+  `sim.js` (rules, fixed 60 Hz, seeded, no drawing), `bot.js` (title screen
+  and balance runs), `models.js` / `world.js` (shapes), `render.js` / `fx.js`
+  / `view.js` (picture), `audio.js`, `ui.js` / `screens.js` (canvas HUD),
+  `main.js` / `boot.js` (flow, input, saving).
+- **The court tailor (`HK.TAILOR`, `tailor()`)** dresses the next wave
+  against whichever kind of tower did most of the damage. It is what stops
+  one tower type beating a map: in simulated runs every single kind lost all
+  six and a mix won all six. Re-run the balance after changing any number.
+- **`G.tune`** drops the render scale on slow frames, then the shadow rate.
+- Saved in `localStorage` `hexkeep.v1`, disclosed in `legal.html` §8. The
+  old best (`htg.keep.best`) is read once into the first road's endless best.
 
 ## Tax Season (`tax.js`, `tax.html`) — the lane runner
 
