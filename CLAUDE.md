@@ -29,7 +29,7 @@ Deployed by GitHub Pages straight from `main` (see `CNAME`). Merging to
 | `analytics.js` | Loads Cloudflare Web Analytics only when `config.analytics.cloudflareToken` is set. Off by default; enabling it changes `legal.html` §6/§7 (see the comment in `config.js`). |
 | `keep/`, `keep.html` | Hex Keep — the 3D tower defence. Plain scripts on `window.HK`, three.js r160 beside them. |
 | `tax.js`, `tax.html` | Tax Season — the lane runner. Self-contained IIFE. |
-| `rain.html`, `jars/` | Jars — the second hidden game, on the rain, in 3D. Plain scripts, no build step, plus a local copy of three.js. Unlocked only from `game.html`. |
+| `rain.html`, `jars/` | Jars — the second hidden game, on the rain, in 3D. Plain scripts, no build step, plus a local copy of three.js. Linked from the home footer, and unlocked from `game.html`. |
 | `index.html` | Desktop page: hero, roster, music, gallery, donation + legal footer. Everything else is a standalone page. The hero is a full-screen gate (`body.hero-gate`, `script.js`): the page is locked on it until the first wheel / swipe / tap / key, which scrolls to the roster. |
 | `roster.html`, `music.html`, `gallery.html` | Standalone copies of the home sections in the `sequence.html` shell; the nav links here, the home page keeps the sections for scrolling. They embed the same markup as `index.html` — edit both. |
 | `hexboy.html`, `graveboy.html`, `desk.js` | Service desks. HexBoy is ABRAXAS's mixing/mastering desk; Graveboy is Stretty's desk for sites, marks, stores, browser games and IT/security work — Stretty built this site, and the short blurb under the Graveboy mark is owner copy, the one blurb on the site. Same black deck shell, white accent; `desk.js` reads `config.services[<body data-desk>]` and removes any section whose list is empty. HexBoy's packages and add-ons are real prices from the owner's rate card; each `shop` is a Shopify cart permalink into the H.T.G Merch store (published). Graveboy's packages carry no `price` and no `shop` on purpose — quoted per job — so they render Details + Enquire only; never add a placeholder price. Both desks are roster doors on `index.html` / `roster.html`. |
@@ -325,10 +325,10 @@ and a storm of the day. **No real person**: enemies are invented archetypes.
 The 2D version it replaced is in the history: revert the merge that added
 `jars/` to put it back.
 
-It is doubly hidden: nothing links to it except `game.html`'s own
-footer-less unlock script — on the Suit Purge page, type `rain` or `jar`,
-tap the title three times, or add `?rain` / `?jar`. `rain.html` links
-back to Suit Purge; nothing else links forward. Indexed like Suit Purge
+Linked from the home footer since December 2026 (owner request); before
+that it was hidden. The old way in still works: on the Suit Purge page,
+type `rain` or `jar`, tap the title three times, or add `?rain` / `?jar`.
+`rain.html` links back to Suit Purge. Indexed like Suit Purge
 (sitemap, `llms.txt`, JSON-LD).
 
 - **`rain.html` is a full-screen page** and does not load `style.css`.
