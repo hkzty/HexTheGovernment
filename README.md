@@ -40,7 +40,7 @@ Four games ship inside the site. Every wall, sprite, weapon and sound is generat
 | Suit Purge | Jars |
 |---|---|
 | [![Suit Purge](docs/screenshots/suit-purge.jpg)](https://www.htg.productions/game.html) | [![Jars](docs/screenshots/jars.jpg)](https://www.htg.productions/rain.html) |
-| Original raycaster shooter. Four enemy types, ramping waves, shared top-ten board on a Cloudflare Worker + KV. [`game.js`](game.js) | Catch-and-defend on the glyph rain. Fill jars, sell them, upgrade the fort. Hidden — unlocked from the Suit Purge page. [`rain.js`](rain.js) |
+| Original raycaster shooter. Four enemy types, ramping waves, shared top-ten board on a Cloudflare Worker + KV. [`game.js`](game.js) | 3D catch-and-defend on the glyph rain. Drop full jars as bombs, load them into guns or sell them; five places, five bosses. Hidden — unlocked from the Suit Purge page. [`jars/`](jars) |
 
 **Hex Street** — open-world night drifting through a low-poly Canberra in hand-written WebGL: the Parliamentary Triangle, the lake and its bridges, Civic to Kingston, every roundabout a drift zone; a V6 sedan and an I6 ute on a tyre-model physics core, wet-road and lake reflections, bloom, an upgrade garage (turbo, nitrous, gearbox and more), and three sprints against the ghost of your best time. [`street.js`](street.js) · [play](https://www.htg.productions/street.html)
 
@@ -80,7 +80,7 @@ config.js             content: links, the Sequence, gallery, shop, contact
 render.js             builds markup from config.js
 script.js             nav, reveals, lightbox, contact form
 matrix.js             glyph rain
-game.js  rain.js  street.js  keep/   the games
+game.js  jars/  street.js  keep/   the games
 desk.js               service desks
 style.css             one stylesheet for every page
 
