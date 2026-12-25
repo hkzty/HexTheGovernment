@@ -43,7 +43,7 @@
         "name": "Suit Purge",
         "url": "https://www.htg.productions/game.html",
         "image": "https://www.htg.productions/assets/og/game.png",
-        "description": "Browser first-person shooter. Walls, sprites, weapon and sound are generated in code at runtime; no downloads, no third-party assets. Enemies are four fictional class archetypes (Politician, Billionaire, Trillionaire, High Command). No real person is named, depicted or targeted.",
+        "description": "Browser first-person shooter in 3D: four rooms, five weapons and a boss in each room. Models, rooms and sound are generated in code at runtime and drawn with the three.js library. Enemies are fictional class archetypes (Politician, Billionaire, Lawyer, High Command, Lobbyist, Trillionaire). No real person is named, depicted or targeted.",
         "genre": [
           "First-person shooter",
           "Political satire"
@@ -75,7 +75,7 @@
         "@id": "https://www.htg.productions/game.html",
         "url": "https://www.htg.productions/game.html",
         "name": "Suit Purge — HTG",
-        "description": "Suit Purge, the HTG browser shooter. Free, dependency-free, fictional enemies only.",
+        "description": "Suit Purge, the HTG browser shooter. Free, fictional enemies only.",
         "isPartOf": {
           "@id": "https://www.htg.productions/#website"
         },
@@ -144,6 +144,11 @@
     .standalone-foot a:hover { border-color: var(--accent); color: var(--accent); }
     @media (max-width: 560px) { .standalone-foot { flex-direction: column; } }
   
+    .sp-door { display: block; text-decoration: none; }
+    .sp-door img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .sp-door .btn { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); min-width: 11rem; padding: 0.9rem 1.4rem; text-align: center; background: #1f0335; color: #fff; border: 1px solid var(--accent); border-radius: 6px; }
+    @media (max-height: 500px) and (orientation: landscape) { .standalone-shell { padding-top: 0.4rem; } .standalone-topline { padding-bottom: 0.6rem; } .standalone-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 0.6rem; } .standalone-head h1 { font-size: 2rem; } .standalone-head p { margin-top: 0; } .sp-door { margin-top: 0; aspect-ratio: auto; height: calc(100vh - 8.6rem); } }
+    .sp-door:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     .about { max-width: 68ch; margin: 3rem auto 2rem; padding: 0 1.25rem; font-size: 0.78rem; line-height: 1.75; color: #8f8f8f; letter-spacing: 0.02em; text-align: center; }
     .about a { color: inherit; }
   </style>
@@ -163,34 +168,11 @@
     </header>
 
     <main>
-    <div class="game-stage">
-      <canvas id="gameCanvas" class="game-canvas" role="img" aria-label="Suit Purge"></canvas>
-
-      <div class="game-hud" id="gameHud" aria-hidden="true">
-        <div class="hud-cell"><span>HP</span><b id="hudHealth">100</b></div>
-        <div class="hud-cell"><span>Ammo</span><b id="hudAmmo">60</b></div>
-        <div class="hud-cell"><span>Wave</span><b id="hudWave">1</b></div>
-        <div class="hud-cell"><span>Cleared</span><b id="hudKills">0</b></div>
-      </div>
-
-      <div class="game-overlay" id="gameOverlay">
-        <p class="game-kicker">HTG</p>
-        <h2 id="gameOverlayTitle">SUIT PURGE</h2>
-        <p class="game-lead" id="gameOverlayText">Clear the floor.</p>
-        <button class="btn btn-primary" type="button" id="gamePlay">Play</button>
-        <p class="game-keys"><b>Desktop</b> WASD move &middot; mouse aim &middot; click fire &middot; Esc pause. <b>Phone</b> left thumb moves &middot; right thumb aims &middot; FIRE shoots.</p>
-      </div>
-
-      <div class="game-touch" id="gameTouch" hidden>
-        <button class="game-fire" id="gameFire" type="button" aria-label="Fire">FIRE</button>
-      </div>
-
-      <div class="game-bar">
-        <button class="game-chip" type="button" id="gameExit" data-exit="index.html">Exit</button>
-        <button class="game-chip" type="button" id="gameMute" aria-pressed="false">Sound on</button>
-      </div>
-    </div>
-    <p class="about">Suit Purge is a free browser first-person shooter by HTG — Hex The Government. Walls, sprites, the weapon and all sound are generated in code at runtime; nothing is downloaded and no third-party assets ship. Enemies are four fictional archetypes: Politician, Billionaire, Trillionaire and High Command. Later waves bring tougher enemies.</p>
+    <a class="game-stage sp-door" href="suit-purge/index.html" aria-label="Play Suit Purge">
+      <img src="suit-purge/cover.jpg" width="1600" height="900" alt="Seven fictional suits lined up in a parliament chamber" />
+      <span class="btn btn-primary">Play</span>
+    </a>
+    <p class="about">Suit Purge is a free browser first-person shooter by HTG — Hex The Government. Four rooms, five weapons, a boss in each room. Models, rooms and all sound are generated in code at runtime and drawn with the three.js library. Enemies are fictional archetypes: Politician, Billionaire, Lawyer, High Command, Lobbyist and Trillionaire.</p>
     </main>
 
     <footer class="standalone-foot">
@@ -201,7 +183,6 @@
   </div>
 
   <script src="config.js?v=20260922"></script>
-  <script src="game.js"></script>
   <script>
     // Second egg. Only reachable from here: type "rain" or "jar", or tap
     // the title three times, and the page sends you to Jars (rain.html).

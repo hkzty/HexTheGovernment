@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- reading the source, human or otherwise: /llms.txt has the facts, /humans.txt the hands. 44657072657373696f6e732052756e6e696e672044656570 -->
+<!-- Suit Purge, the game itself. game.html is its page and links here. The version before it is game.js; reverting the commit that added this folder puts it back. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Suit Purge — HTG</title>
+<meta name="description" content="Suit Purge, the HTG browser shooter. All characters are fictional.">
+<meta name="theme-color" content="#1b0b2e">
+<link rel="canonical" href="https://www.htg.productions/game.html">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../assets/htg-mark.svg">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css?v=20261225">
+</head>
+<body>
+<div id="stage" tabindex="-1" aria-label="Suit Purge game">
+  <canvas id="gl"></canvas>
+  <div id="hud" class="off">
+    <div class="tl"><div class="hp"><b id="hpn">100</b><div class="bar" id="hpb"><i class="lag"></i><i></i></div></div><div class="bar" id="audit"><i></i></div><div class="sub" id="dashes"></div></div>
+    <div class="tc"><div id="left"></div><div id="boss" hidden><b></b><div class="bar"><i class="lag"></i><i></i></div></div></div>
+    <div class="tr"><div id="score">0</div><div id="combo" hidden></div><button id="pause" aria-label="Pause"></button></div>
+    <div id="cross"><i></i><i></i><i></i><i></i><i></i></div><div id="hm"></div>
+    <div id="dirs"></div><div id="arrs"></div>
+    <div id="feed"></div><div id="banner"></div>
+    <div id="guns"></div>
+    <div id="touch" hidden><div id="ghost">Move</div><div id="aim">Drag to aim.<br>It fires when you are on target.</div><div id="stick" hidden><i></i></div>
+      <button class="tb fire" data-act="fire" tabindex="-1">Fire</button><button class="tb dash" data-act="dash" tabindex="-1">Dash</button><button class="tb jump" data-act="jump" tabindex="-1">Jump</button><button class="tb ult" data-act="ult" tabindex="-1" hidden>Audit</button></div>
+  </div>
+  <div id="screens"></div>
+  <div id="blink"></div>
+</div>
+<div id="boot"><h1>SUIT<br>PURGE</h1><p id="msg">Inflating the front bench</p></div>
+<script>window.SP_HOME = '../game.html';</script>
+<script src="vendor/three.min.js"></script>
+<script src="js/core.js?v=20261225"></script>
+<script src="js/data.js?v=20261225"></script>
+<script src="js/arenas.js?v=20261225"></script>
+<script src="js/sim.js?v=20261225"></script>
+<script src="js/boss.js?v=20261225"></script>
+<script src="js/mesh.js?v=20261225"></script>
+<script src="js/render.js?v=20261225"></script>
+<script src="js/models.js?v=20261225"></script>
+<script src="js/world.js?v=20261225"></script>
+<script src="js/fx.js?v=20261225"></script>
+<script src="js/view.js?v=20261225"></script>
+<script src="js/audio.js?v=20261225"></script>
+<script src="js/input.js?v=20261225"></script>
+<script src="js/ui.js?v=20261225"></script>
+<script src="js/main.js?v=20261225"></script>
+</body>
+</html>
