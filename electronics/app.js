@@ -14,7 +14,7 @@ import { LATER } from './later.js';
     let S = { b: cl(PRESETS.node), preset: 'node', qty: 1, nodes: cl(NODES), pick: {}, open: null }; const undo = [];
     try { const o = snap; if (o?.b?.parts?.every((p) => cat[p.id])) S = { ...S, ...o }; } catch {}
     const save = () => { const c = cl(S); window.claude?.hot?.snapshot(() => c); };
-    let bench = null, R = null; try { bench = new Bench($('cv'), pico, cat); } catch (e) { console.warn(e); $('tip').innerHTML = '<span>This browser can’t show the 3D view. Everything else still works.</span>'; }
+    let bench = null, R = null; try { bench = new Bench($('cv'), pico, cat); } catch (e) { console.warn(e); $('no3d').hidden = false; $('views').hidden = $('cam').hidden = true; }
     const nm = (u) => { const p = S.b.parts.find((x) => x.uid === u); return p ? cat[p.id].name : u; }, pn = (n) => n.replace(/#\d+$/, ''), c = (p) => cat[p.id];
     const change = (f) => { undo.push(cl(S.b)); if (undo.length > 40) undo.shift(); f(S.b); S.b.wires = S.b.wires.filter(([a, , z]) => S.b.parts.some((p) => p.uid === a) && S.b.parts.some((p) => p.uid === z)); draw(); };
     const tip = (t) => ($('tip').innerHTML = t ? `<span>${esc(t)}</span>` : '');
@@ -26,7 +26,7 @@ import { LATER } from './later.js';
 
     // ---------- parts
     const facts = (q) => `<dl>${q.facts.map(([k, v, u, l]) => `<dt>${esc(k)}</dt><dd>${esc(v)}${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">${l === 'maker' ? 'maker' : l === 'seller' ? 'shop' : 'source'}</a>` : ''}</dd>`).join('')}</dl>`;
-    const price = (q) => (q.offers.length ? money(Math.min(...q.offers.map((o) => o.price))) : q.inbox ? 'in the radio’s box' : 'not sold here');
+    const price = (q) => (q.offers.length ? money(q.offers[Math.min(S.pick[q.id] || 0, q.offers.length - 1)].price) : q.inbox ? 'in the radio’s box' : 'not sold here');
     const parts = () => {
       $('mine').innerHTML = S.b.parts.map((p) => `<li class="row" id="r-${p.uid}"><strong>${esc(c(p).name)}</strong><button class="t" data-del="${p.uid}" aria-label="Remove ${esc(c(p).name)}">Remove</button><details data-u="${p.uid}" ${S.open === p.uid ? 'open' : ''}><summary>${KIND[c(p).kind]}, ${price(c(p))}</summary>${facts(c(p))}</details></li>`).join('') || '<li class="s">Nothing yet. Add a processor and a radio, or start from a build at the top.</li>';
       $('cat').innerHTML = list.filter((q) => !S.b.parts.some((p) => p.id === q.id)).map((q) => `<li class="row"><strong>${esc(q.name)}</strong><button data-add="${q.id}" aria-label="Add ${esc(q.name)}">Add</button><span class="s">${KIND[q.kind]}, ${price(q)}. ${q.mm[2] > 5 && q.mm[0] < 300 ? q.mm.slice(0, 3).join(' × ') + ' mm.' : ''} ${esc(q.tag || '')}</span></li>`).join('');
@@ -78,7 +78,7 @@ import { LATER } from './later.js';
       for (const p of S.b.parts) { const q = c(p); if (!q.offers.length) { none.push(q.inbox && S.b.parts.some((x) => x.id === q.inbox || c(x).stack) ? `${q.name}: included` : `${q.name}: no shop listed`); continue; } const o = q.offers[Math.min(S.pick[p.id] || 0, q.offers.length - 1)], n = need(p.id); (shops[o.shop] ??= []).push({ o, q, n }); tot += o.price * n; }
       $('basket').innerHTML = Object.entries(shops).map(([s, L]) => { const sub = L.reduce((a, x) => a + x.o.price * x.n, 0), it = L.map((x) => `${encodeURIComponent(x.o.sku)}:${x.n}`).join(','), link = /core-elec|littlebird/.test(s) ? `https://${s}/cart/link?items=${it}` : null;
         return `<h3>${esc(s)}</h3><ul>${L.map(({ o, q, n }) => `<li class="row"><a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(q.name)}</a><strong>${n > 1 ? n + ' × ' : ''}${money(o.price)}</strong><span class="s">${esc(o.sku)}. ${esc(o.stock)}.${o.gst === 'inc GST' ? '' : ' ' + esc(o.gst) + '.'}${q.offers.length > 1 ? ` <button class="t" data-sw="${q.id}">Other shop: ${money(q.offers[((S.pick[q.id] || 0) + 1) % q.offers.length].price)}</button>` : ''}</span></li>`).join('')}</ul><div class="tot"><span>Before freight</span><span>${money(sub)}</span></div>${link ? `<p><a class="buy" href="${esc(link)}" target="_blank" rel="noopener">Open this basket at ${s.startsWith("core") ? "Core Electronics" : "Little Bird"}</a></p><p class="s">${s.startsWith('core') ? 'Their page shows the basket and asks before adding it. The radio board needs a declaration of use at checkout, which is yours to read and tick.' : 'This replaces anything already in your basket there.'}</p>` : `<p class="s">This shop has no basket link that we found, so open each part from the list.</p>`}`; }).join('') + `<div class="tot"><span>All shops, before freight</span><span>${money(tot)}</span></div>${none.length ? `<p class="s">${none.map(esc).join('. ')}.</p>` : ''}<p class="s">Prices read from the shops’ own pages on 27 December 2026, in Australian dollars. Core’s freight starts at $6. You pay each shop directly, and this page never sees your card.</p>`;
-      document.querySelectorAll('[data-sw]').forEach((x) => (x.onclick = () => { S.pick[x.dataset.sw] = ((S.pick[x.dataset.sw] || 0) + 1) % cat[x.dataset.sw].offers.length; draw(1); }));
+      document.querySelectorAll('[data-sw]').forEach((x) => (x.onclick = () => { S.pick[x.dataset.sw] = ((S.pick[x.dataset.sw] || 0) + 1) % cat[x.dataset.sw].offers.length; draw(1); parts(); }));
     };
     $('qty').oninput = (e) => { S.qty = +e.target.value; draw(1); };
 
