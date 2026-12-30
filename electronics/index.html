@@ -30,6 +30,7 @@ header{display:flex;gap:12px;align-items:center;padding:10px 16px}header h1{flex
 #views{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}#views button,#cam button{background:#0b2c36e6;color:#fff;border-color:#ffffff40;min-height:40px;padding:0 12px;font-size:15px}#views button[aria-pressed=true]{background:#fff;color:#0b2c36}
 #cam{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 #tip{position:absolute;left:10px;right:10px;top:10px;color:#fff;font-weight:600;font-size:15px;text-shadow:0 1px 3px #0008;pointer-events:none}
+#no3d{position:absolute;inset:0;margin:auto;height:fit-content;padding:0 24px;max-width:none;text-align:center;color:#fff;font-weight:600}[hidden]{display:none!important}
 #tip span{background:#0b2c36e6;padding:6px 10px;border-radius:6px;display:inline-block;text-shadow:none}
 nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:44svh;z-index:3;padding:0 8px;scrollbar-width:none}
 nav a{flex:none;padding:12px 11px;text-decoration:none;color:var(--soft);font-weight:600;border-bottom:3px solid transparent}nav a[aria-current=page]{color:var(--ink);border-color:var(--key)}
@@ -59,7 +60,7 @@ section[hidden]{display:none}
 @media(min-width:900px){body{display:grid;grid-template:auto auto 1fr/minmax(0,1fr) 460px;height:100dvh;overflow:hidden}header{grid-column:1/-1}#stage{grid-row:2/4;height:auto;position:relative}nav{position:static;grid-column:2}main{grid-column:2;overflow-y:auto;padding:22px 22px 60px}.fig{margin-inline:-22px;padding-inline:22px}}
 </style></head><body>
 <header><a id="home" href="../" aria-label="HTG home"><img src="../assets/htg-mark.svg" alt="" width="34" height="34"></a><h1>Electronics builder</h1><select id="preset" aria-label="Start from"></select></header>
-<div id="stage"><canvas id="cv" aria-label="3D view of the build"></canvas><div id="tip"></div>
+<div id="stage"><canvas id="cv" aria-label="3D view of the build"></canvas><div id="tip"></div><p id="no3d" hidden>This browser can’t show the 3D view. Everything else still works.</p>
 <div id="views"><button data-m="bench">Bench</button><button data-m="apart">Apart</button><button data-m="box">In the box</button></div><div id="cam"><button data-v="close">Closer</button><button data-v="top">Top</button></div></div>
 <nav id="nav"></nav>
 <main>
