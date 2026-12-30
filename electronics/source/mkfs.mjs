@@ -1,0 +1,7 @@
+// Runs first-time setup on the real firmware and saves the flash settings area, so later runs start configured.
+import fs from 'fs'; import { Node } from './node.mjs'; import * as P from './proto.mjs';
+const [,, name,short,idx,out]=process.argv; const n=new Node({uf2:new Uint8Array(fs.readFileSync('fw.uf2')),name,uid:[0xe6,0x61,0x11,0x22,0x33,0x44,0x55,+idx],onLog:l=>{if(/PANIC|Reboot|Tx power|freq/.test(l))console.log(name,n?.now|0,l)}});
+let st=0,re=0; n.onReboot=()=>{re=n.now}; const t0=Date.now();
+for(let t=50;Date.now()-t0<56000;t+=50){n.until(t);n.pump(); if(st==0&&n.usbUp&&t>900){st=1;n.send(P.wantConfig(42));} if(st==1&&n.num&&t>2000){st=2;n.send(P.admin(n.num,[...P.f.v(64,1)]));n.send(P.admin(n.num,P.setOwner(name,short)));n.send(P.admin(n.num,P.setLora({ txPower: 11 })));n.send(P.admin(n.num,[...P.f.v(65,1)]));} if(re&&n.now>re+1200)break;}
+const fl=n.pico.rp.flash.slice(0,2<<20), base=new (await import('./pico.mjs')).Pico(); base.loadUF2(n.uf2); const b=base.rp.flash; const ch=[]; for(let i=0;i<fl.length;i+=256){ if(!fl.subarray(i,i+256).every((v,j)=>v===b[i+j])) ch.push([i,Buffer.from(fl.subarray(i,i+256)).toString('base64')]);}
+fs.writeFileSync(out,JSON.stringify({name,short,uid:n.uid,num:n.num,pages:ch})); console.log(name,'num',n.num.toString(16),'pages',ch.length,'wall',Date.now()-t0,'reboots',n.reboots,'range',ch[0]?.[0].toString(16),ch.at(-1)?.[0].toString(16));
