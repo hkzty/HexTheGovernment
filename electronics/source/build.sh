@@ -10,3 +10,4 @@ cp sim/robot/core.mjs site/robot-core.js; node sim/robot/build.mjs
 node -e 'const fs=require("fs");fs.writeFileSync("site/robot-program.js","// The program the robot runs, the same file you would put on a real Pico.\nexport const MAIN = "+JSON.stringify(fs.readFileSync("sim/robot/main.py","utf8")).replace(/\\n/g,"\\n\\\n")+";\n")'
 
 node sim/pocket/build.mjs
+node sim/vr/build.mjs
