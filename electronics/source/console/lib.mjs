@@ -1,0 +1,15 @@
+// Runs the console flat out in Node with scripted presses. keys: [[seconds, key, 1 or 0], ...]
+import fs from 'fs'; import os from 'os'; import zlib from 'zlib'; import path from 'path'; import { build } from '../../tools/node_modules/esbuild/lib/main.js';
+const here = new URL('.', import.meta.url).pathname, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'con-')), out = dir + '/w.mjs';
+await build({ entryPoints: [here + 'worker.mjs'], bundle: true, format: 'esm', loader: { '.py': 'text' }, external: ['node:*', 'module', 'path', 'url', 'fs'], outfile: out, logLevel: 'error' }); const { go } = await import(out);
+const wasm = zlib.gunzipSync(Buffer.from(JSON.parse(fs.readFileSync(here + '../../site/data/micropython.json'))[0].gz, 'base64'));
+export const MAIN = fs.readFileSync(here + 'main.py', 'utf8');
+export const HW = { brain: 1, screen: { on: 1, sck: 18, din: 19, cs: 17, dc: 20, rst: 21, bl: 22 }, keys: { up: 2, down: 3, left: 4, right: 5, a: 6, b: 7, start: 8, sound: 9 }, buzzer: { on: 1, pin: 15 } };
+export async function play({ code = MAIN, hw = HW, keys = [], until = 5, bot } = {}) {
+  const log = [], port = {}; let px = null, tones = 0, i = 0, end = null, frames = 0, sent = 0, most = 0, last = 0, busy = [], wall = performance.now();
+  const post = (m) => { if (m.px) { px = m.px; frames++; } if (m.line) log.push(m.line[1]); if (m.tone) tones++; if (m.done || m.fail) end = m; };
+  let world; const each = (r) => { const w = performance.now(); busy.push([r.t, w - wall, (r.sent - last)]); last = r.sent; world = r; while (i < keys.length && keys[i][0] <= r.t) { r.down[keys[i][1]] = keys[i][2]; i++; } if (bot) bot(r, (e) => { port.mp.runPython("import json\nprint('@' + json.dumps(eval(" + JSON.stringify(e) + ", __import__(\"__main__\").__dict__)))"); return JSON.parse(log.pop().slice(1)); }); if (r.t > until) throw new Error('ENOUGH'); wall = performance.now(); };
+  const x = await go({ wasm, hw, code }, post, port, { fast: 1, each }); if (end?.err && /ENOUGH/.test(end.err)) end = { done: 'time' }; return { px, tones, end, log, frames, busy, r: world, mp: x.mp, get: (e) => { x.mp.runPython('import _q\n_q.v(repr(' + e + '))'); } };
+}
+export function png(px, file, w = 240, h = 280, k = 2) { const raw = Buffer.alloc((w * k * 3 + 1) * h * k); for (let y = 0; y < h * k; y++) for (let x = 0; x < w * k; x++) { const i = (((y / k) | 0) * w + ((x / k) | 0)) * 4, o = y * (w * k * 3 + 1) + 1 + x * 3; raw[o] = px[i]; raw[o + 1] = px[i + 1]; raw[o + 2] = px[i + 2]; }
+  const crc = (b) => { let c = ~0; for (const v of b) { c ^= v; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0); } return ~c >>> 0; }, ch = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(b)); return Buffer.concat([l, b, c]); }, ih = Buffer.alloc(13); ih.writeUInt32BE(w * k); ih.writeUInt32BE(h * k, 4); ih[8] = 8; ih[9] = 2; fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), ch('IHDR', ih), ch('IDAT', zlib.deflateSync(raw)), ch('IEND', Buffer.alloc(0))])); }
