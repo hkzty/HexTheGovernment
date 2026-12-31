@@ -11,7 +11,7 @@ export const head = (yaw, pitch, roll) => mul(mul(turnOf(0, 0, yaw), turnOf(pitc
 export const spin = (q, v) => { const r = mul(mul(q, [0, ...v]), conj(q)); return [r[1], r[2], r[3]]; };
 const apart = (a, b) => { let d = mul(conj(a), b); if (d[0] < 0) d = d.map((v) => -v); const s = Math.hypot(d[1], d[2], d[3]), k = s < 1e-9 ? 2 : (2 * Math.atan2(s, d[0])) / s; return [d[1] * k, d[2] * k, d[3] * k]; };
 /** The MPU-6050's registers, as far as reading motion needs. It starts asleep, like the real chip. */
-class MPU6050 {
+export class MPU6050 {
   constructor(w) { this.w = w; this.r = new Uint8Array(128); this.r[0x75] = 0x68; this.r[0x6b] = 0x40; this.q = [1, 0, 0, 0]; this.want = [1, 0, 0, 0]; this.rate = [0, 0, 0]; this.at = 0; this.bias = [1.7, -0.9, 0.6].map((v) => (v * Math.PI) / 180); this.seed = 5; }
   rnd() { this.seed = (this.seed * 1103515245 + 12345) & 0x7fffffff; return this.seed / 0x3fffffff - 1; }
   /** A neck can't jump, so the head follows the hand on the page a moment behind it. */

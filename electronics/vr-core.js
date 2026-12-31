@@ -274,6 +274,7 @@ var Headset = class {
 export {
   H,
   Headset,
+  MPU6050,
   W,
   conj,
   head,

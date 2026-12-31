@@ -1,5 +1,4 @@
 export const LATER = [
-  { name: 'AI glasses', ok: 'Partly', d: 'A bright little screen and a lens float words in front of one eye. The AI runs on your own computer, over your Wi-Fi. Indoors only, and never while driving.', n: 'About $75 of parts', u: ['https://github.com/BasedHardware/OpenGlass', 'OpenGlass, which has no display'] },
   { name: 'Smart knob', ok: 'Realistic', d: 'A dial with a motor inside. Your code makes the clicks, the end stops and the springiness.', n: 'Parts not priced yet', u: ['https://github.com/scottbez1/smartknob', 'SmartKnob'] },
   { name: 'Four-legged robot', ok: 'Realistic', d: 'Eight small servos walk it, and a little screen gives it a face. The body is 3D printed.', n: 'Parts not priced yet', u: ['https://github.com/dorianborian/sesame-robot', 'Sesame'] },
   { name: 'Robot arm that copies you', ok: 'Realistic', d: 'Move a small arm by hand. It records that, and the big one plays it back. You need a 3D printer.', n: 'Parts not priced yet', u: ['https://github.com/TheRobotStudio/SO-ARM100', 'SO-ARM100'] },
