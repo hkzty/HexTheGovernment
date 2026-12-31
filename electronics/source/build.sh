@@ -12,3 +12,4 @@ node -e 'const fs=require("fs");fs.writeFileSync("site/robot-program.js","// The
 node sim/pocket/build.mjs
 node sim/vr/build.mjs
 node sim/glasses/build.mjs
+node sim/knob/build.mjs

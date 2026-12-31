@@ -1,7 +1,7 @@
 // Checks for the pocket tool, and the wiring the simulator gets. Pure functions, no page code.
-import { nets, pinsOf } from './checks.js?v=cb0ceb64';
+import { nets, pinsOf } from './checks.js?v=1c56d3ff';
 /** Pin numbers the program names at its top, such as "SDA, SCL = 4, 5". */
-export const pinsIn = (code) => { const o = {}; for (const m of (code || '').matchAll(/^([A-Z_]+(?:[ \t]*,[ \t]*[A-Z_]+)*)[ \t]*=[ \t]*(\w+(?:[ \t]*,[ \t]*\w+)*)[ \t]*(?:#.*)?$/gm)) { const k = m[1].split(',').map((x) => x.trim()), v = m[2].split(',').map((x) => Number(x.trim())); k.forEach((n, i) => { if (!(n in o) && Number.isInteger(v[i])) o[n] = v[i]; }); } return o; };
+export const pinsIn = (code) => { const o = {}; for (const m of (code || '').matchAll(/^([A-Z_][A-Z0-9_]*(?:[ \t]*,[ \t]*[A-Z_][A-Z0-9_]*)*)[ \t]*=[ \t]*(\w+(?:[ \t]*,[ \t]*\w+)*)[ \t]*(?:#.*)?$/gm)) { const k = m[1].split(',').map((x) => x.trim()), v = m[2].split(',').map((x) => Number(x.trim())); k.forEach((n, i) => { if (!(n in o) && Number.isInteger(v[i])) o[n] = v[i]; }); } return o; };
 export const MAX_V = 18; // 3.3 V x 5.7, less a little
 export function hardware(b, cat, pico) {
   const N = nets(b, cat, pico), P = (k) => b.parts.find((p) => cat[p.id].kind === k), brain = P('brain'), bat = P('battery'), screen = P('screen'), nfc = P('nfc'), ir = P('ir'), keys = P('keys'), div = P('divider'), clip = P('probe'), B = brain ? brain.uid + '.' : '?.';
