@@ -1,5 +1,5 @@
 // Checks for the game console, and the wiring its simulator gets. Pure functions, no page code.
-import { hardware as base, pinsIn } from './pocket-checks.js?v=c7267020';
+import { hardware as base, pinsIn } from './pocket-checks.js?v=f6597701';
 export const KEYS = ['UP', 'DOWN', 'LEFT', 'RIGHT', 'A', 'B', 'START', 'SOUND'], LCD = ['CLK', 'DIN', 'CS', 'DC', 'RST', 'BL'];
 const DO = { CLK: 'the clock', DIN: 'the picture data', CS: 'the select line', DC: 'the line that tells commands from picture', RST: 'reset', BL: 'the light' };
 export function hardware(b, cat, pico) {

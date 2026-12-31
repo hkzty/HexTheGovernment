@@ -29,7 +29,7 @@
     mod
   ));
 
-  // micropython.mjs
+  // sim/robot/micropython.mjs
   async function _createMicroPythonModule(moduleArg = {}) {
     var Module2 = moduleArg;
     !(function() {
@@ -1913,7 +1913,7 @@
     return Module._free(value), ret;
   }
 
-  // core.mjs
+  // sim/robot/core.mjs
   var MOTOR = { R: 4, ke: 0.2047, i0: 0.16, iStart: 0.3, stallT: 0.0785, stallI: 1.5 };
   var BODY = { m: 0.42, r: 0.035, track: 0.12, L: 0.22, W: 0.147, axle: 0.045, mu: 0.6, roll: 0.03 };
   var KT = MOTOR.stallT / (MOTOR.stallI - MOTOR.i0);
@@ -2186,7 +2186,7 @@
     }
   };
 
-  // machine.py
+  // sim/robot/machine.py
   var machine_default = `# Stand-ins for the Pico's machine and time modules. The interpreter is real; these pins are simulated.
 import _sim
 def _no(what):
@@ -2238,10 +2238,10 @@ def freq(*a): return 125000000
 def reset(): raise SystemExit
 `;
 
-  // time.py
+  // sim/robot/time.py
   var time_default = 'import _sim\n_P = 1 << 30\ndef sleep(s):\n    if s < 0: raise ValueError("sleep length must be non-negative")\n    _sim.wait(float(s))\ndef sleep_ms(ms): _sim.wait(max(0, ms) / 1000)\ndef sleep_us(us): _sim.wait(max(0, us) / 1000000)\ndef ticks_ms(): return _sim.ms()\ndef ticks_us(): return _sim.us()\nticks_cpu = ticks_us\ndef ticks_add(t, d): return (t + d) & (_P - 1)\ndef ticks_diff(a, b): return ((a - b + _P // 2) & (_P - 1)) - _P // 2\ndef time(): return _sim.ms() // 1000\n';
 
-  // worker.mjs
+  // sim/robot/worker.mjs
   async function go(m, post) {
     const out = [];
     let r;
