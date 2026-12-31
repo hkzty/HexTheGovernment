@@ -1,4 +1,4 @@
-import { MAIN } from './robot-program.js?v=6163c2d6';
+import { MAIN } from './robot-program.js?v=793bc618';
 const W = (u, m) => m.map(([a, p]) => [u, a, 'pico', p]);
 export const oledWires = (u = 'oled') => W(u, [['GND', 'GND#38'], ['VCC', '3V3(OUT)'], ['SCL', 'GP5'], ['SDA', 'GP4']]);
 const P = (...ids) => ids.map((id) => ({ uid: ['ws_lora_915', 'ws_lora_868'].includes(id) ? 'lora' : /^ant/.test(id) ? 'ant' : /^box/.test(id) ? 'box' : /^lipo/.test(id) ? 'bat' : id, id }));
