@@ -86,9 +86,11 @@ THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 **deck-worker.js** also holds the usb-device, usb-device-hid and usb-device-keyboard modules from micropython-lib, unchanged, MIT, Copyright 2022-2024 Angus Gratton (`source/deck/usb/LICENSE`).
 
+**drone-worker.js** also holds Core Electronics' PiicoDev_VL53L1X and PiicoDev_Unified modules, MIT, Copyright (c) 2020 Core Electronics Pty Ltd (`source/drone/PIICODEV-LICENSE.md`).
+
 **data/voices.json** holds a few sentences of our own, read out by the program espeak-ng. The program itself isn't here.
 
-**robot-worker.js**, **pocket-worker.js**, **console-worker.js**, **vr-worker.js**, **glasses-worker.js**, **knob-worker.js**, **quad-worker.js**, **arm-worker.js**, **glove-worker.js**, **speaker-worker.js**, **deck-worker.js**, **flap-worker.js** and **data/micropython.json** hold MicroPython 1.29.0-6, the official WebAssembly build (PyScript variant) from https://www.npmjs.com/package/@micropython/micropython-webassembly-pyscript, source at https://github.com/micropython/micropython. The loader was changed only to take the program file from memory and to drop its command line part (`source/robot/build.mjs`):
+**robot-worker.js**, **pocket-worker.js**, **console-worker.js**, **vr-worker.js**, **glasses-worker.js**, **knob-worker.js**, **quad-worker.js**, **arm-worker.js**, **glove-worker.js**, **speaker-worker.js**, **deck-worker.js**, **flap-worker.js**, **drone-worker.js** and **data/micropython.json** hold MicroPython 1.29.0-6, the official WebAssembly build (PyScript variant) from https://www.npmjs.com/package/@micropython/micropython-webassembly-pyscript, source at https://github.com/micropython/micropython. The loader was changed only to take the program file from memory and to drop its command line part (`source/robot/build.mjs`):
 
 ```
 The MIT License (MIT)

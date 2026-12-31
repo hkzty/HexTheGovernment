@@ -74,7 +74,8 @@ for i in range(150):
     time.sleep_ms(100)
 if not wifi.isconnected():
     screen('NO WI-FI', 'Check the name and password')
-    raise SystemExit('Could not join the Wi-Fi. Check its name and password, and that it is 2.4 GHz.')
+    print('Could not join the Wi-Fi. Check its name and password, and that it is 2.4 GHz.')
+    raise SystemExit
 
 # ---------- main loop
 talk, other = Pin(A, Pin.IN, Pin.PULL_UP), Pin(B, Pin.IN, Pin.PULL_UP)

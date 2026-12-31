@@ -1,5 +1,5 @@
 // Checks for the talking speaker, and the wiring its simulator gets. Pure functions, no page code.
-import { wired, kit } from './kit-checks.js?v=69dcdebc';
+import { wired, kit } from './kit-checks.js?v=1bb53f1b';
 const MIC = [['SCK', 'SCK', 'clock'], ['WS', 'WS', 'left or right mark'], ['SD', 'SD', 'sound']], AMP = [['BCLK', 'BCLK', 'clock'], ['LRC', 'LRC', 'left or right mark'], ['DIN', 'DIN', 'sound']];
 export function hardware(b, cat, pico) {
   const H = wired(b, cat, pico, 1), { hw, at, gp, gnd, same } = H, mic = H.P('mic'), amp = H.P('amp'), spk = H.P('speaker'), M = mic ? mic.uid + '.' : '?.', A = amp ? amp.uid + '.' : '?.', S = spk ? spk.uid + '.' : '?.'; Object.assign(H, { mic, amp, spk });
