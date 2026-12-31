@@ -1,5 +1,4 @@
 export const LATER = [
-  { name: 'Four-legged robot', ok: 'Realistic', d: 'Eight small servos walk it, and a little screen gives it a face. The body is 3D printed.', n: 'Parts not priced yet', u: ['https://github.com/dorianborian/sesame-robot', 'Sesame'] },
   { name: 'Robot arm that copies you', ok: 'Realistic', d: 'Move a small arm by hand. It records that, and the big one plays it back. You need a 3D printer.', n: 'Parts not priced yet', u: ['https://github.com/TheRobotStudio/SO-ARM100', 'SO-ARM100'] },
   { name: 'VR glove', ok: 'Realistic', d: 'Strings on five dials read your fingers. Five servos can stop them, so you feel what you hold.', n: 'Parts not priced yet', u: ['https://hackaday.io/project/178243-lucidgloves-vr-haptic-gloves-on-a-budget', 'LucidGloves'] },
   { name: 'Talking AI speaker', ok: 'Realistic', d: 'Hold the button and ask. An AI on your own computer answers out loud.', n: 'Parts not priced yet', u: ['https://github.com/78/xiaozhi-esp32', 'XiaoZhi'] },

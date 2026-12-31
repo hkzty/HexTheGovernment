@@ -1,6 +1,6 @@
 // The 3D bench. One unit is one millimetre. Parts are our own simple models at datasheet size.
 import * as T from './three.bundle.js?v=05751dcd';
-import { PACK3D } from './packs3d.js?v=996c0f96';
+import { PACK3D } from './packs3d.js?v=9eb6b9fc';
 const M = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 const mat = { green: M(0x1f7a46, 0.55), dark: M(0x16191d, 0.5), blue: M(0x1d4fa8, 0.5), purple: M(0x56307d, 0.5), red: M(0xb3261e, 0.5), chip: M(0x0d0f11, 0.35), steel: M(0xc9ced3, 0.3, 0.85), gold: M(0xe0b04a, 0.35, 0.8), plastic: M(0x111315, 0.75), white: M(0xf2f2ee, 0.6), pouch: M(0xb8c0c6, 0.35, 0.5), rubber: M(0x15171a, 0.85), glass: M(0x05070a, 0.15) };
 const WIRE = (n) => (/GND|^(Gnd|-)|-$/.test(n) ? 0x1b1d20 : /VCC|Vcc|3V3|VBUS|VSYS|VM|VIN|VOUT|\+/.test(n) ? 0xd43a2f : /SDA/.test(n) ? 0x2f7de0 : /SCL/.test(n) ? 0xf0c02b : 0x35a66b);
@@ -93,6 +93,7 @@ export class Bench {
   lcd(px, cv = this.lc, tex = this.lcdTex) { const x = cv.getContext('2d'); if (px) x.putImageData(new ImageData(px, 240, 280), 0, 0); else { x.fillStyle = '#05070a'; x.fillRect(0, 0, 240, 280); } tex.needsUpdate = true; this.dirty = true; }
   round(px) { const x = this.rc.getContext('2d'); if (px) x.putImageData(new ImageData(px, 240, 240), 0, 0); else { x.fillStyle = '#05070a'; x.fillRect(0, 0, 240, 240); } this.roundTex.needsUpdate = true; this.dirty = true; }
   /** Turns whatever part of this build turns. */
+  pose(uid, a) { const g = this.part(uid); if (g?.userData.pose) { g.userData.pose(a); this.dirty = true; } }
   turn(a, uid = 'motor') { const g = this.part(uid); if (g?.userData.spin) { g.userData.spin.rotation.y = -a; this.dirty = true; } }
   press(k, d) { const c = this.part('keys')?.userData.caps?.[k]; if (c) { c.position.y = d ? -1.6 : 0; this.dirty = true; } }
   layout(b, packed) {
@@ -172,9 +173,9 @@ export class Bench {
   set(b, packed, bad = new Set()) {
     if (this.mode !== 'drive' && this.rm) this.room(null); if (b.type !== this.kind) { if (this.kind === 'vr') this.head(null); this.kind = b.type; this.home = 1; } if ((b.type === 'glasses' || PACK3D[b.type]) && this.mode !== this.seenMode) this.home = 1; if (b.type === 'vr') { if (this.mode === 'bench') this.head(null); if (this.mode !== this.seenMode) this.home = 1; } this.seenMode = this.mode;
     this.b = b; const cat = this.cat, keep = new Set();
-    for (const p of b.parts) { const k = p.uid + ':' + p.id; if (['wire', 'cable', 'lead', 'box', 'cells'].includes(cat[p.id].kind)) continue; keep.add(k); if (!this.obj[k]) { const g = makePart(cat[p.id], this.pico, this.tex, this.lcdTex, this.lcdTex2, { round: this.roundTex }); g.userData.uid = p.uid; g.position.y = 60; this.obj[k] = g; this.root.add(g); } }
+    for (const p of b.parts) { const k = p.uid + ':' + p.id; if (['wire', 'cable', 'lead', 'box', 'cells', 'holder'].includes(cat[p.id].kind)) continue; keep.add(k); if (!this.obj[k]) { const g = makePart(cat[p.id], this.pico, this.tex, this.lcdTex, this.lcdTex2, { round: this.roundTex }); g.userData.uid = p.uid; g.position.y = 60; this.obj[k] = g; this.root.add(g); } }
     for (const k in this.obj) if (!keep.has(k)) { this.root.remove(this.obj[k]); delete this.obj[k]; }
-    const at = this.layout(b, packed); for (const g of Object.values(this.obj)) g.visible = !(b.type === 'glasses' && this.mode !== 'bench' && !at[g.userData.uid]); this.goal = Object.values(this.obj).map((g) => ({ g, ...at[g.userData.uid] })).filter((x) => x.p);
+    const at = this.layout(b, packed); for (const g of Object.values(this.obj)) g.visible = !((b.type === 'glasses' || PACK3D[b.type]) && this.mode !== 'bench' && !at[g.userData.uid]); this.goal = Object.values(this.obj).map((g) => ({ g, ...at[g.userData.uid] })).filter((x) => x.p);
     if (this.shell) { this.shell.removeFromParent(); this.shell = null; }
     const bx = b.parts.find((p) => cat[p.id].kind === 'box'); if (bx && this.mode === 'box') { const [l, w, h] = cat[bx.id].mm, g = new T.Group(), m = new T.MeshStandardMaterial({ color: 0xdfe6e9, transparent: true, opacity: 0.16, depthWrite: false }); const a = new T.Mesh(new T.BoxGeometry(l, h, w), m); g.add(a, new T.LineSegments(new T.EdgesGeometry(a.geometry), new T.LineBasicMaterial({ color: 0xffffff }))); g.position.y = h / 2 - 8; this.shell = g; this.s.add(g); }
     if (b.type === 'pocket' && this.mode === 'box') { const g = new T.Group(), L = 184, H = 34, W = 60, m = new T.MeshStandardMaterial({ color: 0xdfe6e9, transparent: true, opacity: 0.13, depthWrite: false }), a = new T.Mesh(new T.BoxGeometry(L, H, W), m); g.add(a, new T.LineSegments(new T.EdgesGeometry(a.geometry), new T.LineBasicMaterial({ color: 0xffffff }))); g.position.set(4, H / 2 - 8.4, 0); this.shell = g; this.s.add(g); }

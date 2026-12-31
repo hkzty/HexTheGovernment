@@ -1,11 +1,13 @@
 // Pure build checks. No page code in here, so tests can run it in Node.
 // A build: { parts:[{uid,id}], wires:[[uid,pin,uid,pin]], stack:bool, set:{tx,preset,hours} }
-import { runRobot } from './robot-checks.js?v=996c0f96';
-import { runPocket } from './pocket-checks.js?v=996c0f96';
-import { runConsole } from './console-checks.js?v=996c0f96';
-import { runVr } from './vr-checks.js?v=996c0f96';
-import { runGlasses } from './glasses-checks.js?v=996c0f96';
-import { runKnob } from './knob-checks.js?v=996c0f96';
+import { runRobot } from './robot-checks.js?v=9eb6b9fc';
+import { runPocket } from './pocket-checks.js?v=9eb6b9fc';
+import { runConsole } from './console-checks.js?v=9eb6b9fc';
+import { runVr } from './vr-checks.js?v=9eb6b9fc';
+import { runGlasses } from './glasses-checks.js?v=9eb6b9fc';
+import { runKnob } from './knob-checks.js?v=9eb6b9fc';
+/** The newer builds put their own checks here (packs.js). */
+export const RUN = {};
 export const LIMIT_EIRP = 14; // dBm = 25 mW, the cautious reading of the 2025 class licence for one fixed LoRa channel
 export const BAND = [915, 928];
 export const WANT = { sck: 'GP10', mosi: 'GP11', miso: 'GP12', cs: 'GP3', reset: 'GP15', busy: 'GP2', dio1: 'GP20', sda: 'GP4', scl: 'GP5', button: 'GP17' };
@@ -42,6 +44,7 @@ export function run(b, cat, pico) {
   if (b.type === 'vr') return runVr(b, cat, pico);
   if (b.type === 'glasses') return runGlasses(b, cat, pico);
   if (b.type === 'knob') return runKnob(b, cat, pico);
+  if (RUN[b.type]) return RUN[b.type](b, cat, pico);
   const out = [], say = (area, level, text, fix, parts = []) => out.push({ area, level, text, fix, parts }), has = (k) => b.parts.filter((p) => cat[p.id].kind === k), c = (p) => cat[p.id];
   const { N, w } = wiring(b, cat, pico), ready = has('ready')[0];
   const brain = has('brain')[0], radio = has('radio')[0];
