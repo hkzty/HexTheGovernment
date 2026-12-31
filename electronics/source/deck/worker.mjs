@@ -1,0 +1,2 @@
+import { runner, serve } from '../kit/worker.mjs'; import { Deck } from './core.mjs'; import init from './usb/init.py'; import core from './usb/core.py'; import hid from './usb/hid.py'; import keyboard from './usb/keyboard.py';
+export const go = runner(Deck, { think: 0.001, every: 0.02, heap: 300000, files: () => ({ 'usb/device/__init__.py': init, 'usb/device/core.py': core, 'usb/device/hid.py': hid, 'usb/device/keyboard.py': keyboard }), sim: (r) => ({ usbup: (c) => r.usbup(c), usbitf: (e, p, h) => r.usbitf(e, p, h), usb: (e, h) => r.usb(e, h) }) }); serve(go);

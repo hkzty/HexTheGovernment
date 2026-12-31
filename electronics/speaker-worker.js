@@ -1,4 +1,4 @@
-/* The talking speaker's simulator worker. Holds MicroPython 1.29 (MIT, Copyright 2013-2026 Damien P. George and contributors), its official WebAssembly build, and our own simulated parts. */
+/* The talking speaker’s simulator worker. Holds MicroPython 1.29 (MIT, Copyright 2013-2026 Damien P. George and contributors), its official WebAssembly build, and our own simulated parts. */
 (() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
@@ -2049,6 +2049,43 @@ def UART(*a, **k): _no("UART")
 def Timer(*a, **k): _no("Timer")
 def freq(*a): return 125000000
 def reset(): raise SystemExit
+
+def idle(): _sim.adv(0.0005)
+def disable_irq(): return 0
+def enable_irq(s=0): pass
+class USBDevice:
+    """The Pico's own USB port, with a pretend computer on the other end that asks what's plugged in, as a real one does."""
+    XFER_SUCCESS = 0
+    class _Built:
+        def __init__(self, cdc):
+            self.desc_dev = b'\\x12\\x01\\x00\\x02\\xef\\x02\\x01\\x40\\x8a\\x2e\\x05\\x00\\x00\\x01\\x01\\x02\\x03\\x01'
+            self.desc_cfg = b'\\x09\\x02\\x09\\x00\\x02\\x01\\x00\\x80\\x7d' if cdc else b''
+            self.itf_max = 2 if cdc else 0; self.ep_max = 3 if cdc else 0; self.str_max = 5 if cdc else 4
+    BUILTIN_NONE = _Built(0); BUILTIN_DEFAULT = _Built(1); BUILTIN_CDC = BUILTIN_DEFAULT
+    def __init__(self): self._a = False; self.builtin_driver = self.BUILTIN_NONE
+    def config(self, dev, cfg, strs, open_cb, reset_cb, ctrl_cb, xfer_cb): self._c = (dev, bytes(cfg), strs, open_cb, reset_cb, ctrl_cb, xfer_cb)
+    def active(self, v=None):
+        if v is None: return self._a
+        if v and not self._a:
+            self._a = True; _sim.adv(0.4); cfg = self._c[1]; _sim.usbup(int(self.builtin_driver is not self.BUILTIN_NONE)); i = cfg[0]; cuts = []
+            while i < len(cfg):
+                if cfg[i + 1] == 4: cuts.append(i)
+                if cfg[i] == 0: raise ValueError("bad descriptor")
+                i += cfg[i]
+            for a, b in zip(cuts, cuts[1:] + [len(cfg)]):
+                d = cfg[a:b]; n = d[2]; ep = 0; i = 0; hid = False
+                while i < len(d):
+                    if d[i + 1] == 5: ep = d[i + 2]
+                    if d[i + 1] == 0x21: hid = True
+                    i += d[i]
+                self._c[3](d)
+                if hid: _sim.usbitf(ep, d[7], hexlify(bytes(self._c[5](1, bytes((0x81, 6, 0, 0x22, n, 0, 0xff, 0))))).decode())
+        elif not v: self._a = False
+        return self._a
+    def submit_xfer(self, ep, data):
+        _sim.adv(0.004); _sim.usb(ep, hexlify(bytes(data)).decode()); self._c[6](ep, 0, len(data)); return True
+    def stall(self, ep, *a): return False
+    def remote_wakeup(self): return True
 `;
 
   // sim/kit/time.py
@@ -2213,11 +2250,20 @@ class socket:
         v.setInt16(i, k < 0 ? x >> -k : Math.max(-32768, Math.min(32767, x << k)), true);
       }
     }, ...sim(r, mem) });
-    try {
-      mp.FS.mkdir("/lib");
-    } catch {
+    const made = /* @__PURE__ */ new Set();
+    const dir = (d) => {
+      if (made.has(d)) return;
+      made.add(d);
+      try {
+        mp.FS.mkdir(d);
+      } catch {
+      }
+    };
+    dir("/lib");
+    for (const [k, v] of Object.entries({ "machine.py": machine_default, "time.py": time_default, "network.py": network_default, "socket.py": socket_default, "select.py": select_default, ...files(m) })) {
+      k.split("/").slice(0, -1).reduce((p, x) => (dir(p + "/" + x), p + "/" + x), "/lib");
+      mp.FS.writeFile("/lib/" + k, v);
     }
-    for (const [k, v] of Object.entries({ "machine.py": machine_default, "time.py": time_default, "network.py": network_default, "socket.py": socket_default, "select.py": select_default, ...files(m) })) mp.FS.writeFile("/lib/" + k, v);
     mp.runPython("import sys\nsys.path[:]=['/lib','/']\nimport machine,time,select\nsys.modules['machine']=machine\nsys.modules['utime']=time\nsys.modules['time']=time\nsys.modules['select']=select\ndel machine\ndel time\ndel select");
     const { src, n } = wakeful(m.code);
     base = now();

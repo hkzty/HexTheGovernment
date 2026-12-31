@@ -1,5 +1,5 @@
 // Checks for the pocket tool, and the wiring the simulator gets. Pure functions, no page code.
-import { nets, pinsOf } from './checks.js?v=76983cb7';
+import { nets, pinsOf } from './checks.js?v=2fd82c4b';
 /** Pin numbers the program names at its top, such as "SDA, SCL = 4, 5". */
 export const pinsIn = (code) => { const o = {}; for (const m of (code || '').matchAll(/^([A-Z_][A-Z0-9_]*(?:[ \t]*,[ \t]*[A-Z_][A-Z0-9_]*)*)[ \t]*=[ \t]*(\w+(?:[ \t]*,[ \t]*\w+)*)[ \t]*(?:#.*)?$/gm)) { const k = m[1].split(',').map((x) => x.trim()), v = m[2].split(',').map((x) => Number(x.trim())); k.forEach((n, i) => { if (!(n in o) && Number.isInteger(v[i])) o[n] = v[i]; }); } return o; };
 export const MAX_V = 18; // 3.3 V x 5.7, less a little

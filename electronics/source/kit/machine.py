@@ -113,3 +113,40 @@ def UART(*a, **k): _no("UART")
 def Timer(*a, **k): _no("Timer")
 def freq(*a): return 125000000
 def reset(): raise SystemExit
+
+def idle(): _sim.adv(0.0005)
+def disable_irq(): return 0
+def enable_irq(s=0): pass
+class USBDevice:
+    """The Pico's own USB port, with a pretend computer on the other end that asks what's plugged in, as a real one does."""
+    XFER_SUCCESS = 0
+    class _Built:
+        def __init__(self, cdc):
+            self.desc_dev = b'\x12\x01\x00\x02\xef\x02\x01\x40\x8a\x2e\x05\x00\x00\x01\x01\x02\x03\x01'
+            self.desc_cfg = b'\x09\x02\x09\x00\x02\x01\x00\x80\x7d' if cdc else b''
+            self.itf_max = 2 if cdc else 0; self.ep_max = 3 if cdc else 0; self.str_max = 5 if cdc else 4
+    BUILTIN_NONE = _Built(0); BUILTIN_DEFAULT = _Built(1); BUILTIN_CDC = BUILTIN_DEFAULT
+    def __init__(self): self._a = False; self.builtin_driver = self.BUILTIN_NONE
+    def config(self, dev, cfg, strs, open_cb, reset_cb, ctrl_cb, xfer_cb): self._c = (dev, bytes(cfg), strs, open_cb, reset_cb, ctrl_cb, xfer_cb)
+    def active(self, v=None):
+        if v is None: return self._a
+        if v and not self._a:
+            self._a = True; _sim.adv(0.4); cfg = self._c[1]; _sim.usbup(int(self.builtin_driver is not self.BUILTIN_NONE)); i = cfg[0]; cuts = []
+            while i < len(cfg):
+                if cfg[i + 1] == 4: cuts.append(i)
+                if cfg[i] == 0: raise ValueError("bad descriptor")
+                i += cfg[i]
+            for a, b in zip(cuts, cuts[1:] + [len(cfg)]):
+                d = cfg[a:b]; n = d[2]; ep = 0; i = 0; hid = False
+                while i < len(d):
+                    if d[i + 1] == 5: ep = d[i + 2]
+                    if d[i + 1] == 0x21: hid = True
+                    i += d[i]
+                self._c[3](d)
+                if hid: _sim.usbitf(ep, d[7], hexlify(bytes(self._c[5](1, bytes((0x81, 6, 0, 0x22, n, 0, 0xff, 0))))).decode())
+        elif not v: self._a = False
+        return self._a
+    def submit_xfer(self, ep, data):
+        _sim.adv(0.004); _sim.usb(ep, hexlify(bytes(data)).decode()); self._c[6](ep, 0, len(data)); return True
+    def stall(self, ep, *a): return False
+    def remote_wakeup(self): return True
