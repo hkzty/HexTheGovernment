@@ -581,6 +581,10 @@ split; do not put the Google links back.
   mirrors in `script.js` (hero, menu panel) race rAF against a 100ms
   timer. Load any page with `?raindebug=1` and the console prints one
   `[rain]` line of state — ask for that line before hardening again.
+- **Reduced motion has a per-browser override.** `?forcemotion=1` on any page
+  runs the rain even when the browser reports `prefers-reduced-motion: reduce`
+  (Brave can report it unasked) and remembers it in `localStorage`
+  (`htg_forceMotion`); `?forcemotion=0` forgets it. Default behaviour is unchanged.
 - **The content scraper is gone.** `scripts/scraper.js` was removed
   (September 2026): every source returned `403` from
   `https://open.spotify.com/oembed` (datacenter IPs), it never produced
