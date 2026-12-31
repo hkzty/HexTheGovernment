@@ -1,8 +1,8 @@
 // The volume and shortcut deck: its Press it tab, its wires and what the page says about it.
-import { live, lab, dots } from './live.js?v=1bb53f1b';
-import { hardware, run, SLIDERS, KEYS } from './deck-checks.js?v=1bb53f1b';
-import { OLED_W, BASICS, SET, spoil } from './kit-checks.js?v=1bb53f1b';
-import { MAIN } from './deck-program.js?v=1bb53f1b';
+import { live, lab, dots } from './live.js?v=eed0cec7';
+import { hardware, run, SLIDERS, KEYS } from './deck-checks.js?v=eed0cec7';
+import { OLED_W, BASICS, SET, spoil } from './kit-checks.js?v=eed0cec7';
+import { MAIN } from './deck-program.js?v=eed0cec7';
 const PARTS = [['pico', 'pico'], ['keys', 'keys8'], ['sliders', 'slide3'], ['enc', 'dialpush'], ['oled', 'oled'], ['bb830', 'bb830']].map(([uid, id]) => ({ uid, id })).concat(BASICS);
 export const WIRES = [...KEYS.flatMap((k, i) => [['keys', k, 'pico', 'GP' + (6 + i)], ['keys', k + ' (other side)', 'pico', i < 4 ? 'GND#8' : 'GND#13']]), ...SLIDERS.flatMap(([n], i) => [['sliders', n + ' top', 'pico', '3V3(OUT)'], ['sliders', n + ' wiper', 'pico', 'GP' + (26 + i)], ['sliders', n + ' bottom', 'pico', 'GND#28']]), ['enc', '+', 'pico', '3V3(OUT)'], ['enc', 'GND', 'pico', 'GND#23'], ['enc', 'CLK', 'pico', 'GP16'], ['enc', 'DT', 'pico', 'GP17'], ['enc', 'SW', 'pico', 'GP18'], ...OLED_W];
 const wrong = spoil(WIRES, (w) => (w[1] === '+' ? [w[0], w[1], 'pico', 'VBUS'] : w[1] === 'CLK' ? [w[0], w[1], 'pico', 'GP17'] : w[1] === 'DT' ? [w[0], w[1], 'pico', 'GP16'] : w[1] === 'Two bottom' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w[1] === 'Three wiper' ? [w[0], w[1], 'pico', 'GP22'] : w[1] === 'K3 (other side)' ? null : w[1] === 'K8' ? [w[0], w[1], 'pico', 'GP14'] : w)), NAMES = (code) => [...(code || '').matchAll(/^    \('([^']+)', \[([\s\S]*?)\]\),/gm)].map((m) => ({ page: m[1], keys: [...m[2].matchAll(/\('([^']+)',/g)].map((x) => x[1]) }));
@@ -27,7 +27,7 @@ export default {
       bench?.pose?.('sliders', A); bench?.pose?.('enc', a);
     };
     const send = () => L.post({ say: { s: R.map((r) => r.value / 1000) } }); R.forEach((r) => (r.oninput = send)); const twist = () => { const d = (L.held.up ? 1 : 0) - (L.held.down ? 1 : 0); if (d) L.post({ say: { turn: d } }); };
-    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('deck-worker.js?v=1bb53f1b'), starting: 'Plugging it in…', keys: { ...Object.fromEntries(KEYS.map((k, i) => [i + 1, k.toLowerCase()])), ArrowLeft: 'down', ArrowRight: 'up', x: 'push' }, press: (k, d) => { if (k === 'up' || k === 'down') { clearInterval(beat); if (L.held.up || L.held.down) { twist(); beat = setInterval(twist, 90); } return; } },
+    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('deck-worker.js?v=eed0cec7'), starting: 'Plugging it in…', keys: { ...Object.fromEntries(KEYS.map((k, i) => [i + 1, k.toLowerCase()])), ArrowLeft: 'down', ArrowRight: 'up', x: 'push' }, press: (k, d) => { if (k === 'up' || k === 'down') { clearInterval(beat); if (L.held.up || L.held.down) { twist(); beat = setInterval(twist, 90); } return; } },
       check: (b) => { const h = hardware(b, cat, pico); return !h.brain ? { no: 'Add a Pico first.' } : !h.hw.brain ? { no: 'The Pico never gets safe power, so nothing runs. The Check tab says why.' } : h; },
       onShow: () => label(), onClear: () => { clearInterval(beat); s = o = null; page = 0; R.forEach((r, i) => (r.value = [600, 400, 800][i])); label(); bench?.oled(null); paint(); }, onMsg: (m, say) => { if (m.oled) { o = m.oled; bench?.oled(o); } if (m.s) s = m.s; if (m.line) { const x = m.line[1]; if (/^Ready/.test(x)) { say('Ready. Your computer sees a keyboard.'); send(); } else if (/^Page /.test(x)) { page = Math.max(0, names.findIndex((n) => n.page === x.slice(5))); label(); say('Page: ' + x.slice(5).toLowerCase() + '.'); } else if (/^Key /.test(x)) say('Pressed ' + x.slice(4).toLowerCase() + '.'); } if (m.s || m.oled) paint(); } });
     paint(); return { ...L, get on() { return L.on; }, state: () => s };

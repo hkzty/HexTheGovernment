@@ -1,5 +1,5 @@
 // Checks for the volume and shortcut deck, and the wiring its simulator gets. Pure functions, no page code.
-import { wired, kit } from './kit-checks.js?v=1bb53f1b';
+import { wired, kit } from './kit-checks.js?v=eed0cec7';
 export const SLIDERS = [['One', 'ONE'], ['Two', 'TWO'], ['Three', 'THREE']], KEYS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => 'K' + n);
 export function hardware(b, cat, pico) {
   const H = wired(b, cat, pico, 1), { hw, at, gp, gnd } = H, sl = H.P('sliders'), enc = H.P('enc'), U = sl ? sl.uid + '.' : '?.', E = enc ? enc.uid + '.' : '?.'; Object.assign(H, { sliders: sl, enc });

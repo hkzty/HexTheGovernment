@@ -1,9 +1,9 @@
 // The split-flap display: its Flip it tab, its wires and what the page says about it.
-import { live, lab } from './live.js?v=1bb53f1b';
-import { hardware, run, FOUR, IN } from './flap-checks.js?v=1bb53f1b';
-import { BTN_W, SET, spoil } from './kit-checks.js?v=1bb53f1b';
-import { FLAPS } from './flap-core.js?v=1bb53f1b';
-import { MAIN } from './flap-program.js?v=1bb53f1b';
+import { live, lab } from './live.js?v=eed0cec7';
+import { hardware, run, FOUR, IN } from './flap-checks.js?v=eed0cec7';
+import { BTN_W, SET, spoil } from './kit-checks.js?v=eed0cec7';
+import { FLAPS } from './flap-core.js?v=eed0cec7';
+import { MAIN } from './flap-program.js?v=eed0cec7';
 const PARTS = [['picow', 'picow'], ['mot', 'step4'], ['hall', 'hall4'], ['mag', 'mag4'], ['plug', 'plug5'], ['jack', 'jack'], ['keys', 'btn2'], ['bb', 'bb830'], ['jmm', 'jmm'], ['jmf', 'jmf'], ['usb', 'usb']].map(([uid, id]) => ({ uid: uid === 'picow' ? 'pico' : uid, id }));
 export const WIRES = [['jack', '+', 'pico', 'VSYS'], ['jack', '-', 'pico', 'GND#38'], ...FOUR.flatMap((n, i) => [...IN.map((k) => ['mot', `${n} IN${k}`, 'pico', 'GP' + (i * 4 + k - 1)]), ['mot', n + ' +', 'jack', '+'], ['mot', n + ' −', 'jack', '-'], ['hall', n + ' VDD', 'pico', '3V3(OUT)'], ['hall', n + ' GND', 'pico', 'GND#28'], ['hall', n + ' OUT', 'pico', 'GP' + (16 + i)]]), ...BTN_W(20, 21, 'GND#23')];
 const to = (w, g) => [w[0], w[1], 'pico', g], wrong = spoil(WIRES, (w) => (w[1] === '1 +' ? to(w, '3V3(OUT)') : w[1] === '2 IN2' ? to(w, 'GP6') : w[1] === '2 IN3' ? to(w, 'GP5') : w[1] === '3 VDD' ? null : w[1] === '4 OUT' ? to(w, 'GP22') : w[1] === '4 −' ? null : w));
@@ -22,7 +22,7 @@ export default {
       for (let i = 0; i < 4; i++) { const p = Math.min(1, (now - when[i]) / 90), a = old[i], b = shown[i]; half(i, b, true); half(i, p < 1 ? a : b, false); if (p < 1) { busy = true; p < 0.5 ? half(i, a, true, 1 - p * 2, p) : half(i, b, false, p * 2 - 1, 1 - p); } c.fillStyle = '#0c1c22'; c.fillRect(X(i) - 4, Y + CH / 2 - 1.5, CW + 8, 3); c.fillStyle = '#8fa4ad'; for (const x of [X(i) - 6, X(i) + CW]) c.fillRect(x, Y + CH / 2 - 14, 6, 28); if (s?.held?.[i] || s?.jam?.[i]) { c.strokeStyle = s.jam[i] ? '#ff6a5a' : '#f0b429'; c.lineWidth = 6; c.strokeRect(X(i) - 3, Y - 3, CW + 6, CH + 6); } }
       c.textAlign = 'center'; c.font = '600 21px Barlow,sans-serif'; for (let i = 0; i < 4; i++) { c.fillStyle = s?.low?.[i] ? '#f0b429' : '#2f5563'; c.beginPath(); c.arc(X(i) + 20, 474, 8, 0, 7); c.fill(); c.fillStyle = '#9fb4bc'; c.textAlign = 'left'; c.fillText(s?.jam?.[i] ? 'Jammed' : s?.held?.[i] ? 'Held' : s?.low?.[i] ? 'Sees magnet' : 'No magnet', X(i) + 38, 481); } c.fillStyle = '#dfe8ea'; c.font = '600 24px Barlow,sans-serif'; c.fillText(s ? `Motors: ${s.amps.toFixed(2)} A` : 'Off', 40, 548); c.textAlign = 'right'; c.fillText(s?.wifi === 'sta' ? 'On your Wi-Fi' : '', W - 40, 548); c.textAlign = 'left'; bench?.pose?.('mot', shown); if (busy && !raf) raf = requestAnimationFrame(() => { raf = 0; paint(); });
     };
-    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('flap-worker.js?v=1bb53f1b'), starting: 'Joining your Wi-Fi…', keys: { x: 'a', z: 'b', h: 'grab' }, press: (k, d) => { if (k === 'grab') L.post({ say: { hold: 1, on: d } }); else bench?.press?.(k, d); },
+    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('flap-worker.js?v=eed0cec7'), starting: 'Joining your Wi-Fi…', keys: { x: 'a', z: 'b', h: 'grab' }, press: (k, d) => { if (k === 'grab') L.post({ say: { hold: 1, on: d } }); else bench?.press?.(k, d); },
       check: (b) => { const h = hardware(b, cat, pico); return !h.brain ? { no: 'Add a Pico first.' } : !h.hw.brain ? { no: 'The Pico never gets safe power, so nothing runs. The Check tab says why.' } : { ...h, set: { now: Math.floor(Date.now() / 1000) } }; },
       onClear: () => { s = null; shown = [0, 0, 0, 0]; old = [0, 0, 0, 0]; when = [0, 0, 0, 0]; paint(); }, onMsg: (m, say) => { if (m.line) { const x = m.line[1]; if (/^Ready/.test(x)) say('Finding its place, about ten seconds…'); else if (/^Showing|slipped|never finds|^No Wi-Fi/.test(x)) say(x.replace(/^Showing '(.*)'$/, (_, w) => (w.trim() ? 'Turning to ' + w : 'Turning to blank')) + (/[.?]$/.test(x) ? '' : '.')); } if (m.s) { s = m.s; s.f.forEach(([k], i) => { if (k !== shown[i]) { old[i] = shown[i]; shown[i] = k; when[i] = performance.now(); } }); paint(); } } });
     $('say').onsubmit = (e) => { e.preventDefault(); const v = $('words').value.trim(); if (v) L.post({ say: { words: v } }); }; paint(); return { ...L, get on() { return L.on; }, state: () => s };

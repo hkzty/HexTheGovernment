@@ -1,12 +1,12 @@
 // 3D shapes and places for the newer builds. H holds the bench's own helpers: T, M, mat, box, cyl, row, pin.
 import * as T from './three.bundle.js?v=05751dcd';
-import quad from './quad-3d.js?v=1bb53f1b';
-import arm from './arm-3d.js?v=1bb53f1b';
-import glove from './glove-3d.js?v=1bb53f1b';
-import speaker from './speaker-3d.js?v=1bb53f1b';
-import deck from './deck-3d.js?v=1bb53f1b';
-import flap from './flap-3d.js?v=1bb53f1b';
-import drone from './drone-3d.js?v=1bb53f1b';
+import quad from './quad-3d.js?v=eed0cec7';
+import arm from './arm-3d.js?v=eed0cec7';
+import glove from './glove-3d.js?v=eed0cec7';
+import speaker from './speaker-3d.js?v=eed0cec7';
+import deck from './deck-3d.js?v=eed0cec7';
+import flap from './flap-3d.js?v=eed0cec7';
+import drone from './drone-3d.js?v=eed0cec7';
 const V = (a) => new T.Vector3(...a), id = () => new T.Quaternion(), spin = (x, y, z, a) => new T.Quaternion().setFromAxisAngle(new T.Vector3(x, y, z), a);
 const ghost = (o = 0.13) => new T.MeshStandardMaterial({ color: 0xdfe6e9, transparent: true, opacity: o, depthWrite: false }), line = () => new T.LineBasicMaterial({ color: 0xffffff });
 const glassBox = (l, h, w, p) => { const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(l, h, w), ghost()); g.add(a, new T.LineSegments(new T.EdgesGeometry(a.geometry), line())); g.position.set(...p); return g; };
