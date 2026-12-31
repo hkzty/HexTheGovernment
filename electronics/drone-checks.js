@@ -1,5 +1,5 @@
 // Checks for the drone, and the wiring its simulator gets. Pure functions, no page code.
-import { wired, kit } from './kit-checks.js?v=1bb53f1b';
+import { wired, kit } from './kit-checks.js?v=eed0cec7';
 export const FOUR = [1, 2, 3, 4], WHERE = ['front left', 'front right', 'back right', 'back left'];
 const OWN = 81, LIFT = 35; // grams: all up, and what each motor should lift with these propellers
 export function hardware(b, cat, pico) {

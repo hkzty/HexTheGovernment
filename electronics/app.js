@@ -1,20 +1,20 @@
-import { Bench } from './view3d.js?v=1bb53f1b';
-import { run, wiring, pinsOf, fmtH, LIMIT_EIRP } from './checks.js?v=1bb53f1b';
-import { PRESETS, ROBOT_WIRES, POCKET_WIRES, CONSOLE_WIRES, VR_WIRES, GLASSES_WIRES } from './builds.js?v=1bb53f1b';
-import { driveTab } from './drive.js?v=1bb53f1b';
-import { pinsIn } from './robot-checks.js?v=1bb53f1b';
-import { tryTab } from './try.js?v=1bb53f1b';
-import { playTab } from './play.js?v=1bb53f1b';
-import { lookTab } from './look.js?v=1bb53f1b';
-import { wearTab } from './wear.js?v=1bb53f1b';
-import { PACKS } from './packs.js?v=1bb53f1b';
-import { KEYS, LCD } from './console-checks.js?v=1bb53f1b';
-import { pinsIn as pocketPins } from './pocket-checks.js?v=1bb53f1b';
-import * as Mesh from './mesh.js?v=1bb53f1b';
-import { LATER } from './later.js?v=1bb53f1b';
+import { Bench } from './view3d.js?v=eed0cec7';
+import { run, wiring, pinsOf, fmtH, LIMIT_EIRP } from './checks.js?v=eed0cec7';
+import { PRESETS, ROBOT_WIRES, POCKET_WIRES, CONSOLE_WIRES, VR_WIRES, GLASSES_WIRES } from './builds.js?v=eed0cec7';
+import { driveTab } from './drive.js?v=eed0cec7';
+import { pinsIn } from './robot-checks.js?v=eed0cec7';
+import { tryTab } from './try.js?v=eed0cec7';
+import { playTab } from './play.js?v=eed0cec7';
+import { lookTab } from './look.js?v=eed0cec7';
+import { wearTab } from './wear.js?v=eed0cec7';
+import { PACKS } from './packs.js?v=eed0cec7';
+import { KEYS, LCD } from './console-checks.js?v=eed0cec7';
+import { pinsIn as pocketPins } from './pocket-checks.js?v=eed0cec7';
+import * as Mesh from './mesh.js?v=eed0cec7';
+import { LATER } from './later.js?v=eed0cec7';
 {
   const $ = (i) => document.getElementById(i), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), cl = (x) => JSON.parse(JSON.stringify(x)), money = (n) => '$' + n.toFixed(2);
-  const load = async (f) => (await fetch('data/' + f + '?v=1bb53f1b')).json();
+  const load = async (f) => (await fetch('data/' + f + '?v=eed0cec7')).json();
   const TABS = [['parts', 'Parts'], ['wire', 'Wiring'], ['check', 'Check'], ['run', 'Run'], ['mesh', 'Mesh'], ['drive', 'Drive'], ['try', 'Try it'], ['play', 'Play'], ['look', 'Look'], ['wear', 'Wear'], ...Object.values(PACKS).map((p) => p.tab), ['order', 'Order'], ['next', 'Next']];
   const KIND = { brain: 'Processor', radio: 'Radio', screen: 'Screen', button: 'Button', gps: 'GPS', sensor: 'Sensor', battery: 'Battery', antenna: 'Antenna', lead: 'Antenna lead', box: 'Box', wire: 'Wires', cable: 'Cable', ready: 'Ready-made node', chassis: 'Base and motors', driver: 'Motor driver', sonar: 'Distance sensor', regulator: 'Regulator', breadboard: 'Breadboard', nfc: 'Tag reader', ir: 'Infrared receiver', keys: 'Buttons', divider: 'Resistors', probe: 'Probe leads', tag: 'NFC sticker', cells: 'Batteries', buzzer: 'Buzzer', board2: 'Breadboard', eyes: 'Screens', lens: 'Lenses', imu: 'Motion sensor', mirror: 'Mirror', frame: 'Frame' }; for (const p of Object.values(PACKS)) { Object.assign(KIND, p.kinds); const s = document.createElement('section'); s.id = 'p-' + p.tab[0]; s.hidden = true; s.innerHTML = p.html; $('p-order').before(s); const d = document.createElement('dl'); d.dataset.t = p.type; d.innerHTML = p.proves.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); document.querySelector('[data-t]').before(d); }
   const NODES = [{ x: 0, y: 0.1, pl: 'street' }, { x: 0.9, y: -0.15, pl: 'street' }, { x: 1.8, y: 0.15, pl: 'street' }];
@@ -95,7 +95,7 @@ import { LATER } from './later.js?v=1bb53f1b';
 
     // ---------- the simulator
     let fw = null, setups = null; const files = async (say) => { if (fw) return; say('Loading the firmware, 0.8 MB…'); const [[f], s] = await Promise.all([load('firmware.json'), load('setups.json')]); const gz = Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0)); fw = { base: f.base, bytes: new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) }; setups = s; };
-    class Sim { constructor(init) { this.w = new Worker('sim-worker.js?v=1bb53f1b'); this.q = []; this.w.onmessage = (e) => { const r = this.q.shift(); e.data.error ? r?.[1](new Error(e.data.error)) : r?.[0](e.data); }; this.w.onerror = (e) => this.q.shift()?.[1](new Error(e.message || 'worker failed')); this.up = this.ask({ init }); } ask(m) { return new Promise((a, b) => { this.q.push([a, b]); this.w.postMessage(m); }); } stop() { this.w.terminate(); this.q = []; } }
+    class Sim { constructor(init) { this.w = new Worker('sim-worker.js?v=eed0cec7'); this.q = []; this.w.onmessage = (e) => { const r = this.q.shift(); e.data.error ? r?.[1](new Error(e.data.error)) : r?.[0](e.data); }; this.w.onerror = (e) => this.q.shift()?.[1](new Error(e.message || 'worker failed')); this.up = this.ask({ init }); } ask(m) { return new Promise((a, b) => { this.q.push([a, b]); this.w.postMessage(m); }); } stop() { this.w.terminate(); this.q = []; } }
     const drawOled = (cv, o) => { const x = cv.getContext('2d'), im = x.createImageData(128, 64); for (let i = 0; i < 8192; i++) { const on = o && o.on && ((o.ram[(i >> 10) * 128 + (i & 127)] >> ((i >> 7) & 7)) & 1) !== +!!o.inv; im.data.set(on ? [190, 232, 255, 255] : [4, 8, 14, 255], i * 4); } x.putImageData(im, 0, 0); };
     drawOled($('oled'), null); let sim = null, logs = [], down = false, seen = null;
     const simWiring = () => { const { w } = wiring(S.b, cat, pico), burnt = new Set(R.list.filter((x) => x.level === 'bad' && /Power|Voltage/.test(x.area)).flatMap((x) => x.parts)), scr = S.b.parts.find((p) => c(p).kind === 'screen'); const o = {}; if (w.lora) o.lora = w.lora; if (w.screen && w.screen.sda != null && w.screen.scl != null) o.oled = { ...w.screen, power: w.screen.power && !burnt.has(scr.uid) }; if (w.button?.pin != null) o.button = w.button; return o; };

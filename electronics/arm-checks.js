@@ -1,5 +1,5 @@
 // Checks for the arm that copies you, and the wiring its simulator gets. Pure functions, no page code.
-import { wired, kit } from './kit-checks.js?v=1bb53f1b';
+import { wired, kit } from './kit-checks.js?v=eed0cec7';
 export const JOINTS = [['Turn', 'TURN', 'turning'], ['Lift', 'LIFT', 'lifting'], ['Claw', 'CLAW', 'claw']];
 export function hardware(b, cat, pico) {
   const H = wired(b, cat, pico), { hw, at, gp, gnd } = H, arm = H.P('arm'), dials = H.P('dials'), cap = H.P('cap'), M = arm ? arm.uid + '.' : '?.', U = dials ? dials.uid + '.' : '?.'; Object.assign(H, { arm, dials, cap });

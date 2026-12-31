@@ -1,13 +1,13 @@
 // The game console's Play tab. MicroPython runs in a worker in step with the clock, so you play it live.
-import { hardware } from './console-checks.js?v=1bb53f1b';
-import { MAIN } from './console-program.js?v=1bb53f1b';
-import { W, H } from './console-core.js?v=1bb53f1b';
+import { hardware } from './console-checks.js?v=eed0cec7';
+import { MAIN } from './console-program.js?v=eed0cec7';
+import { W, H } from './console-core.js?v=eed0cec7';
 const KEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', x: 'a', z: 'b', Enter: 'start', m: 'sound' };
 export function playTab({ $, load, S, cat, pico, bench, redraw }) {
   let wasm = null, w = null, on = false, seen = 0, dog = 0, lines = [], shown = false, held = {}, last = null, ac = null, osc = null, gain = null, noisy = false, tone = 0; const b = () => S().b, cv = $('glcd'), cx = cv.getContext('2d'), box = $('gbox'), say = (x) => ($('gstat').textContent = x);
   const paint = (px) => { last = px; if (px) cx.putImageData(new ImageData(px, W, H), 0, 0); else { cx.fillStyle = '#05070a'; cx.fillRect(0, 0, W, H); } bench?.lcd(px); };
   // sound
-  const hum = () => { if (!ac) return; const go = noisy && on && shown && tone; if (go) osc.frequency.setValueAtTime(tone, ac.currentTime); gain.gain.setTargetAtTime(go ? 0.06 : 0, ac.currentTime, 0.004); };
+  const hum = () => { if (!ac) return; const go = noisy && on && shown && !document.hidden && tone; if (go) osc.frequency.setValueAtTime(tone, ac.currentTime); gain.gain.setTargetAtTime(go ? 0.06 : 0, ac.currentTime, 0.004); };
   $('gsnd').onclick = async () => { noisy = !noisy; $('gsnd').textContent = noisy ? 'Turn its sound off' : 'Turn its sound on'; $('gsnd').setAttribute('aria-pressed', noisy); try { if (noisy && !ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); osc.type = 'square'; gain = ac.createGain(); gain.gain.value = 0; osc.connect(gain).connect(ac.destination); osc.start(); } await ac?.resume?.(); } catch { noisy = false; } hum(); };
   // buttons: fingers, mouse and keyboard all end up here
   const from = {}, set = (k, d, who) => { const s = (from[k] ??= new Set()); d ? s.add(who) : s.delete(who); const now = s.size > 0; if (!!held[k] === now) return; held[k] = now; w?.postMessage({ k, d: now ? 1 : 0 }); document.querySelector(`[data-g="${k}"]`).classList.toggle('down', now); bench?.press(k, now); };
@@ -28,7 +28,7 @@ export function playTab({ $, load, S, cat, pico, bench, redraw }) {
     if (on) { big(false); return clear('Off.'); } if (matchMedia('(max-width:899px)').matches) big(true); clear(); const h = hardware(b(), cat, pico); if (!h.brain || !h.hw.brain) return big(false), say(h.brain ? 'The Pico never gets safe power, so nothing runs. The Check tab says why.' : 'Add a Pico first.'); if (h.hw.screen && h.hw.screen.drv !== 'ST7789') return big(false), say('This program draws for the 1.69 inch screen. Swap the screen to play it.'); $('gon').disabled = true;
     try {
       if (!wasm) { say('Loading MicroPython, 0.3 MB…'); const [f] = await load('micropython.json'); wasm = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-      const me = (w = new Worker('console-worker.js?v=1bb53f1b')); on = true; seen = performance.now(); let up = false, lit = false; say('Starting…'); enable();
+      const me = (w = new Worker('console-worker.js?v=eed0cec7')); on = true; seen = performance.now(); let up = false, lit = false; say('Starting…'); enable();
       dog = setInterval(() => { if (w !== me || document.hidden) return; if (performance.now() - seen > (up ? 6000 : 20000)) return halt('The program got stuck in a loop with no waiting in it. Its main loop needs a time.sleep_ms, outside any function.'); me.postMessage({ ping: 1 }); }, 1000);
       me.onerror = (e) => w === me && halt('The simulator stopped: ' + (e.message || 'it couldn’t start in this browser'));
       me.onmessage = ({ data: m }) => {
