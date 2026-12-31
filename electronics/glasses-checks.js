@@ -1,6 +1,6 @@
 // Checks for the AI glasses, and the wiring their simulator gets. Pure functions, no page code.
-import { hardware as base, pinsIn } from './pocket-checks.js?v=9eb6b9fc';
-import { sight, picture } from './vr-checks.js?v=9eb6b9fc';
+import { hardware as base, pinsIn } from './pocket-checks.js?v=90867817';
+import { sight, picture } from './vr-checks.js?v=90867817';
 /** How wide something this many mm across looks, seen through the lens from an eye this many mm behind it. Degrees. */
 export const wide = (f, d, mm, eye = 55) => { const m = picture(f, d); if (m == null) return null; const v = m * 1000; return (2 * Math.atan((mm * v) / d / 2 / (v + eye)) * 180) / Math.PI; };
 export const flips = (code) => !/^FLIP\s*=\s*(False|0)\b/m.test(code || '');

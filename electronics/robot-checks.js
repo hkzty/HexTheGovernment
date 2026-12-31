@@ -1,5 +1,5 @@
 // Checks for the two-wheel robot, and the wiring the simulator gets. Pure functions, no page code.
-import { nets, pinsOf } from './checks.js?v=9eb6b9fc';
+import { nets, pinsOf } from './checks.js?v=90867817';
 export const ROOM = { w: 2.4, h: 1.8, boxes: [[0.95, 0.62, 0.3, 0.3], [1.75, 1.2, 0.35, 0.25], [0.3, 1.3, 0.25, 0.3]] };
 export const pinsIn = (code) => { const g = (n) => code.match(new RegExp(`^\\s*${n}\\s*=\\s*\\(?\\s*(\\d+)(?:\\s*,\\s*(\\d+))?`, 'm')); const l = g('LEFT'), r = g('RIGHT'), t = g('TRIG'), e = g('ECHO'); return { AIN1: l && +l[1], AIN2: l && +l[2], BIN1: r && +r[1], BIN2: r && +r[2], Trig: t && +t[1], Echo: e && +e[1] }; };
 const first = (b, cat, k) => b.parts.find((p) => cat[p.id].kind === k);
