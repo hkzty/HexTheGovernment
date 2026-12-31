@@ -1,7 +1,8 @@
 // Pure build checks. No page code in here, so tests can run it in Node.
 // A build: { parts:[{uid,id}], wires:[[uid,pin,uid,pin]], stack:bool, set:{tx,preset,hours} }
-import { runRobot } from './robot-checks.js?v=b6a537e4';
-import { runPocket } from './pocket-checks.js?v=b6a537e4';
+import { runRobot } from './robot-checks.js?v=c7267020';
+import { runPocket } from './pocket-checks.js?v=c7267020';
+import { runConsole } from './console-checks.js?v=c7267020';
 export const LIMIT_EIRP = 14; // dBm = 25 mW, the cautious reading of the 2025 class licence for one fixed LoRa channel
 export const BAND = [915, 928];
 export const WANT = { sck: 'GP10', mosi: 'GP11', miso: 'GP12', cs: 'GP3', reset: 'GP15', busy: 'GP2', dio1: 'GP20', sda: 'GP4', scl: 'GP5', button: 'GP17' };
@@ -34,6 +35,7 @@ export function wiring(b, cat, pico) {
 export function run(b, cat, pico) {
   if (b.type === 'robot') return runRobot(b, cat, pico);
   if (b.type === 'pocket') return runPocket(b, cat, pico);
+  if (b.type === 'console') return runConsole(b, cat, pico);
   const out = [], say = (area, level, text, fix, parts = []) => out.push({ area, level, text, fix, parts }), has = (k) => b.parts.filter((p) => cat[p.id].kind === k), c = (p) => cat[p.id];
   const { N, w } = wiring(b, cat, pico), ready = has('ready')[0];
   const brain = has('brain')[0], radio = has('radio')[0];

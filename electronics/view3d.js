@@ -2,12 +2,13 @@
 import * as T from './three.bundle.js?v=09814335';
 const M = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 const mat = { green: M(0x1f7a46, 0.55), dark: M(0x16191d, 0.5), blue: M(0x1d4fa8, 0.5), purple: M(0x56307d, 0.5), red: M(0xb3261e, 0.5), chip: M(0x0d0f11, 0.35), steel: M(0xc9ced3, 0.3, 0.85), gold: M(0xe0b04a, 0.35, 0.8), plastic: M(0x111315, 0.75), white: M(0xf2f2ee, 0.6), pouch: M(0xb8c0c6, 0.35, 0.5), rubber: M(0x15171a, 0.85), glass: M(0x05070a, 0.15) };
-const WIRE = (n) => (/^(A?GND|Gnd|-)|-$/.test(n) ? 0x1b1d20 : /VCC|Vcc|3V3|VBUS|VSYS|VM|VIN|VOUT|\+/.test(n) ? 0xd43a2f : /SDA/.test(n) ? 0x2f7de0 : /SCL/.test(n) ? 0xf0c02b : 0x35a66b);
+const WIRE = (n) => (/GND|^(Gnd|-)|-$/.test(n) ? 0x1b1d20 : /VCC|Vcc|3V3|VBUS|VSYS|VM|VIN|VOUT|\+/.test(n) ? 0xd43a2f : /SDA/.test(n) ? 0x2f7de0 : /SCL/.test(n) ? 0xf0c02b : 0x35a66b);
 const box = (g, m, l, h, w, x = 0, y = 0, z = 0) => { const a = new T.Mesh(new T.BoxGeometry(l, h, w), m); a.position.set(x, y, z); a.castShadow = a.receiveShadow = true; g.add(a); return a; };
 const cyl = (g, m, r, h, x, y, z, axis = 'y', r2 = r) => { const a = new T.Mesh(new T.CylinderGeometry(r2, r, h, 20), m); a.position.set(x, y, z); if (axis === 'x') a.rotation.z = -Math.PI / 2; if (axis === 'z') a.rotation.x = Math.PI / 2; a.castShadow = true; g.add(a); return a; };
 const picoPin = (pin) => (pin <= 20 ? [-24.13 + (pin - 1) * 2.54, 8.89] : [24.13 - (pin - 21) * 2.54, -8.89]);
 
-export function makePart(q, pico, oledTex) {
+const KEYROW = [['LEFT', -72, 0x2f7de0], ['UP', -58, 0xf2f2ee], ['DOWN', -44, 0x35a66b], ['RIGHT', -30, 0xd43a2f], ['SOUND', 30, 0xf2f2ee], ['START', 44, 0x35a66b], ['B', 58, 0x2f7de0], ['A', 72, 0xd43a2f]];
+export function makePart(q, pico, oledTex, lcdTex) {
   const g = new T.Group(), pins = {}; const pin = (n, x, y, z) => (pins[n] = new T.Vector3(x, y, z)); const [l, w, h] = q.mm;
   const row = (names, y, z, x0 = -(names.length - 1) * 1.27) => names.forEach((n, i) => { const x = x0 + i * 2.54; pin(n, x, y + 1.2, z); cyl(g, mat.gold, 0.4, 7, x, y + 1.5, z); });
   if (q.id === 'pico') {
@@ -19,7 +20,13 @@ export function makePart(q, pico, oledTex) {
     box(g, mat.white, 4.5, 3, 5, 23, 2.3, 4); box(g, mat.gold, 3, 1.4, 3, 23.5, 1.4, -4); box(g, mat.chip, 3, 1.2, 3, -9, 1.4);
     pico.forEach((p) => { const [x, z] = picoPin(p.pin); pin(p.n + (/GND/.test(p.n) ? '#' + p.pin : ''), x, 9.4, z); cyl(g, mat.gold, 0.5, 0.4, x, 9.2, z); });
     g.userData.rf = new T.Vector3(24, 2.2, -4); g.userData.bat = new T.Vector3(25, 2.4, 4);
-  } else if (q.kind === 'screen') {
+  } else if (q.kind === 'screen' && q.px) {
+    const [W, H] = q.px[0] === 240 ? [28, 32.7] : [28, 35]; box(g, mat.blue, l, 1.4, w); box(g, mat.glass, W + 2, 2, H + 3, 0, 1.6, 1.6); const s = new T.Mesh(new T.PlaneGeometry(W, H), new T.MeshBasicMaterial(q.px[0] === 240 ? { map: lcdTex, toneMapped: false } : { color: 0x05070a })); s.rotation.x = -Math.PI / 2; s.position.set(0, 2.66, 1.6); g.add(s); box(g, mat.white, 12.5, 3, 3.4, 0, -2, -w / 2 + 2); q.pins.forEach(([n], i) => { const x = (i - 3.5) * 2.54; box(g, mat.gold, 0.8, 0.8, 1.6, x, 0.6, -w / 2 - 0.4); pin(n, x, 0.8, -w / 2 - 0.8); });
+  } else if (q.kind === 'keys' && q.need === 2) {
+    g.userData.caps = {}; KEYROW.forEach(([n, x, col]) => { box(g, mat.chip, 12, 3.6, 12, x, 2.4, 0); box(g, mat.steel, 11.4, 0.3, 11.4, x, 4.3, 0); const k = new T.Group(); cyl(k, mat.plastic, 3.4, 3, x, 5.6, 0); cyl(k, M(col, 0.45), 5.6, 3.4, x, 8, 0); g.add(k); g.userData.caps[n.toLowerCase()] = k; for (const [s, z] of [['', 6.3], [' (other side)', -6.3]]) { for (const u of [-1, 1]) cyl(g, mat.steel, 0.4, 3, x + u * 2.5, 0.6, z); pin(n + s, x + 2.5, 1.6, z); } });
+  } else if (q.kind === 'buzzer') { cyl(g, mat.plastic, 5.5, 9, 0, 5.2, 0); cyl(g, mat.chip, 1.2, 0.3, 0, 9.8, 0); if (q.active) cyl(g, mat.white, 3.4, 0.15, 0, 9.75, 0); for (const [n, x] of [['+', -3.81], ['-', 3.81]]) { cyl(g, mat.steel, 0.35, 3, x, 0.6, 0); pin(n, x, 1.2, 6); cyl(g, mat.steel, 0.3, 6, x, 0.9, 3, 'z'); } }
+  else if (q.kind === 'board2') { box(g, mat.white, l, h, w, 0, h / 2); box(g, M(0xd8d8d2, 0.8), l, 0.4, 3, 0, h, 0); for (const z of [-1, 1]) { box(g, mat.red, l - 6, 0.3, 0.6, 0, h, z * 25.4); box(g, M(0x2f6fd0), l - 6, 0.3, 0.6, 0, h, z * 18.6); } const dot = new T.InstancedMesh(new T.BoxGeometry(1, 0.2, 1), mat.chip, 830), m4 = new T.Matrix4(); let i = 0; for (let c = 0; c < 63; c++) for (const z of [-14, -11.4, -8.9, -6.35, -3.8, 3.8, 6.35, 8.9, 11.4, 14]) dot.setMatrixAt(i++, m4.makeTranslation(-78.74 + c * 2.54, h + 0.05, z)); for (let c = 0; c < 50; c++) for (const z of [-23.4, -20.8, 20.8, 23.4]) dot.setMatrixAt(i++, m4.makeTranslation(-76 + c * 3.1, h + 0.05, z)); g.add(dot); }
+  else if (q.kind === 'screen') {
     box(g, mat.blue, 27, 1.4, 27); box(g, mat.glass, 26.5, 1.6, 18, 0, 1.4, 1.5); const s = new T.Mesh(new T.PlaneGeometry(22, 11), new T.MeshBasicMaterial({ map: oledTex, toneMapped: false })); s.rotation.x = -Math.PI / 2; s.position.set(0, 2.3, 1); g.add(s); row(q.pins.map((p) => p[0]), 1, -11.5);
   } else if (q.kind === 'button') { cyl(g, mat.plastic, 9, 3, 0, 15, 0); cyl(g, mat.red, 5, 4, 0, 18, 0); cyl(g, mat.steel, 6, 16, 0, 6, 0); [['A', -2.5], ['B', 2.5]].forEach(([n, x]) => { box(g, mat.gold, 1, 5, 0.6, x, -4, 0); pin(n, x, -5.5, 0); }); g.userData.lift = 7; }
   else if (q.kind === 'gps') { box(g, mat.red, 35, 1.4, 26); box(g, mat.steel, 16, 2.4, 12, -4, 1.9, 2); box(g, mat.white, 14, 4, 14, 9, 2.7, 2); row(q.pins.map((p) => p[0]), 1, -10.5); }
@@ -59,7 +66,7 @@ export class Bench {
     const floor = new T.Mesh(new T.PlaneGeometry(900, 900), new T.MeshStandardMaterial({ color: 0x1b6f86, roughness: 0.95 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -8; floor.receiveShadow = true; floor.scale.setScalar(8); s.add(floor);
     const grid = new T.GridHelper(900, 90, 0x6fb3c4, 0x3a879b); grid.position.y = -7.9; s.add(grid);
     this.rig = new T.Group(); s.add(this.rig); this.root = new T.Group(); this.wires = new T.Group(); this.marks = new T.Group(); this.rig.add(this.root, this.wires, this.marks); this.sun = d; this.floor = floor; this.grid = grid;
-    this.oc = document.createElement('canvas'); this.oc.width = 128; this.oc.height = 64; this.tex = new T.CanvasTexture(this.oc); this.tex.magFilter = T.NearestFilter; this.tex.colorSpace = T.SRGBColorSpace; this.oled(null);
+    this.oc = document.createElement('canvas'); this.oc.width = 128; this.oc.height = 64; this.tex = new T.CanvasTexture(this.oc); this.tex.magFilter = T.NearestFilter; this.tex.colorSpace = T.SRGBColorSpace; this.oled(null); this.lc = document.createElement('canvas'); this.lc.width = 240; this.lc.height = 280; this.lcdTex = new T.CanvasTexture(this.lc); this.lcdTex.colorSpace = T.SRGBColorSpace; this.lcdTex.generateMipmaps = false; this.lcdTex.minFilter = T.LinearFilter; this.lcd(null);
     const c = (this.c = new T.OrbitControls(this.cam, canvas)); c.enableDamping = !matchMedia('(prefers-reduced-motion:reduce)').matches; c.maxPolarAngle = 1.5; c.minDistance = 45; c.maxDistance = 700; c.target.set(8, 0, -4); c.addEventListener('change', () => (this.dirty = true));
     let down; canvas.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY])); canvas.addEventListener('pointerup', (e) => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 7) this.tap(e); });
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(canvas.parentElement); this.size(); const loop = () => { this.raf = requestAnimationFrame(loop); this.c.update(); if (this.move) this.tween(); if (this.dirty) { this.dirty = false; this.r.render(this.s, this.cam); } }; loop();
@@ -68,9 +75,13 @@ export class Bench {
   oled(o) {
     const x = this.oc.getContext('2d'), im = x.createImageData(128, 64); for (let i = 0; i < 8192; i++) { const on = o && o.on && ((o.ram[(i >> 10) * 128 + (i & 127)] >> ((i >> 7) & 7)) & 1) !== +!!o.inv; im.data.set(on ? [190, 232, 255, 255] : [4, 8, 14, 255], i * 4); } x.putImageData(im, 0, 0); this.tex.needsUpdate = true; this.dirty = true;
   }
+  /** The colour screen's picture, straight from the simulated chip. */
+  lcd(px) { const x = this.lc.getContext('2d'); if (px) x.putImageData(new ImageData(px, 240, 280), 0, 0); else { x.fillStyle = '#05070a'; x.fillRect(0, 0, 240, 280); } this.lcdTex.needsUpdate = true; this.dirty = true; }
+  press(k, d) { const c = this.part('keys')?.userData.caps?.[k]; if (c) { c.position.y = d ? -1.6 : 0; this.dirty = true; } }
   layout(b, packed) {
     if (b.type === 'robot') return this.layoutRobot(b);
     if (b.type === 'pocket') return this.layoutPocket(b);
+    if (b.type === 'console') return this.layoutConsole(b);
     const at = {}, cat = this.cat, has = (id) => b.parts.find((p) => p.id === id), radio = b.parts.find((p) => cat[p.id].stack), pico = has('pico'); const y0 = -6.4; let n = 0; const free = [[-48, 44], [-48, -44], [62, 44], [62, -44]];
     const boxed = this.mode === 'box' && packed?.ok;
     for (const p of b.parts) {
@@ -101,6 +112,12 @@ export class Bench {
     const spot = { breadboard: B, brain: [X(9.5), t + 4.2, B[2]], keys: [X(22.5), t, B[2]], ir: [X(28), t, B[2] + 12], divider: [X(8.5), t, B[2] - 17.5], screen: built ? [-15, deck + up * 40, 0] : [-52, y0, -52], nfc: built ? [-59, deck + up * 40, 0] : [16, F, -58], battery: built ? [-40, F - up * 2, 0] : [-4, F, 72], probe: built ? [118, B[1] + 8, 0] : [78, F, 10], tag: built ? [-59, F, 58] : [66, F, -58] };
     for (const p of b.parts) { const a = spot[cat[p.id].kind]; if (a) at[p.uid] = { p: new T.Vector3(...a), q: new T.Quaternion() }; } return at;
   }
+  layoutConsole(b) {
+    const at = {}, cat = this.cat, m = this.mode, F = -8, up = m === 'apart' ? 1 : 0, built = m !== 'bench', has = (k) => b.parts.some((p) => cat[p.id].kind === k); // built: screen in the middle over the Pico, buttons along the front
+    const S = built ? [0, F + 4, -27] : [-46, F, -36], K = built ? [0, F + 4, 34] : [0, F, 40], t = S[1] + (has('breadboard') ? 9 : 0) + up * 24, X = (i) => S[0] - 36.8 + i * 2.54, turn = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI / 2);
+    const spot = { breadboard: S, board2: K, brain: [X(9.5), t + 4.2, S[2]], buzzer: [X(26), t, S[2] - 8], keys: [K[0], K[1] + (has('board2') ? 8.5 : 0) + up * 24, K[2]], screen: built ? [0, F + 33 + up * 46, S[2]] : [30, F + 4, -36], battery: built ? [66, F + 3, -27] : [80, F, -38] };
+    for (const p of b.parts) { const k = cat[p.id].kind, a = spot[k]; if (a) at[p.uid] = { p: new T.Vector3(...a), q: k === 'battery' ? turn.clone() : new T.Quaternion() }; } return at;
+  }
   /** Shows whatever is being held over the reader, at its real distance. */
   hover(id, d = 0) {
     if (this.held) { this.root.remove(this.held); this.held = null; } const own = this.part('tag'); if (own) own.visible = !(id && /^(link|note|empty)$/.test(id)); this.dirty = true; const r = this.part('nfc'); if (!id || !r) return; let g; if (id === 'door' || id === 'bank') { g = new T.Group(); box(g, id === 'bank' ? M(0x2458a6, 0.4) : M(0xd9dde0, 0.5), 85.6, 0.8, 54); if (id === 'bank') box(g, mat.gold, 11, 0.3, 9, -26, 0.5, -2); else box(g, M(0x7d878c, 0.5), 50, 0.2, 5, 0, 0.5, 12); } else g = makePart({ kind: 'tag', mm: [25, 25, 1] }, this.pico, this.tex);
@@ -123,12 +140,13 @@ export class Bench {
   set(b, packed, bad = new Set()) {
     if (this.mode !== 'drive' && this.rm) this.room(null); if (b.type !== this.kind) { this.kind = b.type; this.home = 1; }
     this.b = b; const cat = this.cat, keep = new Set();
-    for (const p of b.parts) { const k = p.uid + ':' + p.id; if (['wire', 'cable', 'lead', 'box', 'cells'].includes(cat[p.id].kind)) continue; keep.add(k); if (!this.obj[k]) { const g = makePart(cat[p.id], this.pico, this.tex); g.userData.uid = p.uid; g.position.y = 60; this.obj[k] = g; this.root.add(g); } }
+    for (const p of b.parts) { const k = p.uid + ':' + p.id; if (['wire', 'cable', 'lead', 'box', 'cells'].includes(cat[p.id].kind)) continue; keep.add(k); if (!this.obj[k]) { const g = makePart(cat[p.id], this.pico, this.tex, this.lcdTex); g.userData.uid = p.uid; g.position.y = 60; this.obj[k] = g; this.root.add(g); } }
     for (const k in this.obj) if (!keep.has(k)) { this.root.remove(this.obj[k]); delete this.obj[k]; }
     const at = this.layout(b, packed); this.goal = Object.values(this.obj).map((g) => ({ g, ...at[g.userData.uid] })).filter((x) => x.p);
     if (this.shell) { this.s.remove(this.shell); this.shell = null; }
     const bx = b.parts.find((p) => cat[p.id].kind === 'box'); if (bx && this.mode === 'box') { const [l, w, h] = cat[bx.id].mm, g = new T.Group(), m = new T.MeshStandardMaterial({ color: 0xdfe6e9, transparent: true, opacity: 0.16, depthWrite: false }); const a = new T.Mesh(new T.BoxGeometry(l, h, w), m); g.add(a, new T.LineSegments(new T.EdgesGeometry(a.geometry), new T.LineBasicMaterial({ color: 0xffffff }))); g.position.y = h / 2 - 8; this.shell = g; this.s.add(g); }
     if (b.type === 'pocket' && this.mode === 'box') { const g = new T.Group(), L = 184, H = 34, W = 60, m = new T.MeshStandardMaterial({ color: 0xdfe6e9, transparent: true, opacity: 0.13, depthWrite: false }), a = new T.Mesh(new T.BoxGeometry(L, H, W), m); g.add(a, new T.LineSegments(new T.EdgesGeometry(a.geometry), new T.LineBasicMaterial({ color: 0xffffff }))); g.position.set(4, H / 2 - 8.4, 0); this.shell = g; this.s.add(g); }
+    if (b.type === 'console' && this.mode === 'box') { const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(180, 34, 126), new T.MeshStandardMaterial({ color: 0xdfe6e9, transparent: true, opacity: 0.12, depthWrite: false })); g.add(a, new T.LineSegments(new T.EdgesGeometry(a.geometry), new T.LineBasicMaterial({ color: 0xffffff }))); g.position.set(0, 8.6, 1.5); this.shell = g; this.s.add(g); }
     this.bad = bad; this.move = 1; this.dirty = true; if (this.home) { this.home = 0; this.view('front'); }
   }
   tween() {
@@ -144,7 +162,8 @@ export class Bench {
     const clear = (g) => { for (const o of [...g.children]) { o.geometry.dispose(); g.remove(o); } }; clear(this.wires); clear(this.marks); const b = this.b, cat = this.cat;
     const tube = (a, z, col, r = 0.65, lift = 12) => { const m = a.clone().add(z).multiplyScalar(0.5); m.y = Math.max(a.y, z.y) + lift; const t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([a, a.clone().lerp(m, 0.35).setY(a.y + lift * 0.75), m, z.clone().lerp(m, 0.35).setY(z.y + lift * 0.75), z]), 28, r, 7), M(col, 0.5)); t.castShadow = true; this.wires.add(t); };
     const around = (a, z, col, i) => { const k = -20.5 - (i % 4) * 1.5, u = Math.max(a.y, z.y) + 1.5, t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([a, new T.Vector3(a.x + 1, a.y + 2, a.z * 0.5 + k * 0.5), new T.Vector3(a.x + 7, a.y, k), new T.Vector3(z.x - 9, u, k), new T.Vector3(z.x - 1, u + 5, k * 0.5 + z.z * 0.5), z]), 48, 0.65, 7), M(col, 0.5)); t.castShadow = true; this.wires.add(t); }; // along the back, clear of the screen
-    b.wires.forEach(([a, x, c, y], i) => { const p = this.pinAt(a, x), q = this.pinAt(c, y); if (p && q && this.kind === 'pocket' && this.mode === 'box' && ['oled', 'nfc'].includes(a)) return around(p, q, WIRE(x + y), i); if (p && q) tube(p, q, WIRE(x + y), 0.65, (this.mode === 'box' && this.kind === 'pocket') ? 2.5 + (i % 4) * 1.2 : this.mode === 'box' || this.mode === 'drive' ? 5 + (i % 3) * 2 : 11 + (i % 4) * 2.5); });
+    const over = (a, z, col, i) => { const k = -54 - (i % 4) * 1.4, t = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([a, new T.Vector3(a.x, a.y + 0.5, a.z - 3), new T.Vector3(a.x * 0.7 + z.x * 0.3, (a.y + z.y) / 2 + 3, k), new T.Vector3(z.x, z.y + 5, Math.min(z.z - 5, k + 14)), z]), 40, 0.65, 7), M(col, 0.5)); t.castShadow = true; this.wires.add(t); }; // from the screen's back edge, down behind it, to the Pico
+    b.wires.forEach(([a, x, c, y], i) => { const p = this.pinAt(a, x), q = this.pinAt(c, y); if (p && q && this.kind === 'console' && this.mode === 'box' && a === 'lcd') return over(p, q, WIRE(x + y), i); if (p && q && this.kind === 'pocket' && this.mode === 'box' && ['oled', 'nfc'].includes(a)) return around(p, q, WIRE(x + y), i); if (p && q) tube(p, q, WIRE(x + y), 0.65, (this.mode === 'box' && ['pocket', 'console'].includes(this.kind)) ? 2.5 + (i % 4) * 1.2 : this.mode === 'box' || this.mode === 'drive' ? 5 + (i % 3) * 2 : 11 + (i % 4) * 2.5); });
     const f = (fn) => b.parts.find((p) => fn(cat[p.id])), rf = f((q) => q.stack || q.kind === 'ready'), an = f((q) => q.kind === 'antenna'), bat = f((q) => q.kind === 'battery'), lead = f((q) => q.kind === 'lead');
     if (rf && an && (lead || cat[an.id].rf === 'IPEX')) { const p = this.spot(rf.uid, 'rf'), q = this.spot(an.uid, 'rf'); if (p && q) tube(p, q, 0x2a2d31, 0.8, 8); }
     if (rf && bat && b.type !== 'robot') for (const s of ['+', '-']) { const p = this.pinAt(bat.uid, s), q = this.spot(rf.uid, 'bat'); if (p && q) { q.z += s === '+' ? 1 : -1; tube(p, q, WIRE(s), 0.6, 6); } }
@@ -162,6 +181,7 @@ export class Bench {
   }
   view(k) {
     this.follow = false; if (this.mode === 'drive' && this.rm) { const p = this.rig.position, t = this.rig.rotation.y; if (k === 'close') { this.cam.position.set(p.x - 420 * Math.cos(t), 330, p.z + 420 * Math.sin(t)); this.c.target.set(p.x + 60 * Math.cos(t), 20, p.z - 60 * Math.sin(t)); this.follow = true; } else { const w = this.rms.w * 1000, d = Math.max(w * 0.62 / Math.tan((this.cam.fov * Math.PI) / 360) / Math.max(0.55, Math.min(this.cam.aspect, 1.35)), 1800); this.cam.position.set(0, k === 'top' ? d : d * 0.8, k === 'top' ? 10 : d * 0.72); this.c.target.set(0, 0, k === 'top' ? 0 : -90); } this.dirty = true; return; }
+    if (this.kind === 'console') { const a = Math.max(1, 1.45 / Math.min(1.45, this.cam.aspect)), v = { use: [0, 178, 118, 0, 4, 2], front: [-40, 178, 168, 2, 0, 4], top: [0, 268, 6, 0, 0, 2], close: this.mode === 'bench' ? [30, 92, 34, 30, 0, -30] : [0, 104, 46, 0, 20, -20] }[k], s = k === 'close' ? 1 : a; this.cam.position.set(v[0] * s, v[1] * s, v[2] * s); this.c.target.set(v[3], v[4], v[5]); this.dirty = true; return; }
     if (k === 'use') { const k2 = Math.max(1, 1.22 / Math.min(1.22, this.cam.aspect)); this.cam.position.set(6, 200 * k2 * 0.92, 148 * k2 * 0.92); this.c.target.set(8, 4, 9); this.dirty = true; return; } const z = this.kind === 'robot' ? 1.75 : this.kind === 'pocket' ? 1.12 : 1, c = { top: [8, 300, 6], front: [-60, 170, 175], close: [-30, 75, 70] }[k]; this.cam.position.set(...c.map((v) => v * (k === 'close' && z > 1 ? 1.45 : z))); this.c.target.set(8, z > 1 ? 15 : 0, k === 'close' ? 0 : -4); if (this.kind === 'pocket') { const s = this.mode === 'bench' ? 16 : 4; this.cam.position.z += s; this.cam.position.x += 6; this.c.target.set(8, 2, s); this.dirty = true; return; } if (z > 1 && k === 'close' && this.mode === 'bench') { this.cam.position.z += 58; this.c.target.z = 52; } this.dirty = true;
   }
 }

@@ -1,7 +1,7 @@
 // The robot's Drive tab: runs the program in a worker, then plays the minute back.
-import { touches, BODY } from './robot-core.js?v=b6a537e4';
-import { hardware, ROOM } from './robot-checks.js?v=b6a537e4';
-import { MAIN } from './robot-program.js?v=b6a537e4';
+import { touches, BODY } from './robot-core.js?v=c7267020';
+import { hardware, ROOM } from './robot-checks.js?v=c7267020';
+import { MAIN } from './robot-program.js?v=c7267020';
 export function driveTab({ $, esc, load, S, cat, pico, bench, save, redraw, R }) {
   let wasm = null, W = null, run = null, t = 0, playing = false, fast = false, last = 0, drag = null, dog = 0; const b = () => S().b, room = () => (b().room ??= JSON.parse(JSON.stringify(ROOM))), start = () => (b().start ??= [0.35, 0.35, 0.3]); const cv = $('room');
   const say = (x) => ($('dstat').textContent = x);
@@ -36,7 +36,7 @@ export function driveTab({ $, esc, load, S, cat, pico, bench, save, redraw, R })
     if (hw.sonar?.on && hw.sonar.v > 3.6) { hw.sonar.on = 0; } $('dgo').disabled = true;
     try {
       if (!wasm) { say('Loading MicroPython, 0.3 MB…'); const [f] = await load('micropython.json'); wasm = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-      say('Working out the minute…'); const w = (W = new Worker('robot-worker.js?v=b6a537e4')); const watch = () => { clearTimeout(dog); dog = setTimeout(() => { if (W !== w) return; stop('The program got stuck in a loop with no waiting in it. Add a time.sleep.'); }, 12000); }; watch();
+      say('Working out the minute…'); const w = (W = new Worker('robot-worker.js?v=c7267020')); const watch = () => { clearTimeout(dog); dog = setTimeout(() => { if (W !== w) return; stop('The program got stuck in a loop with no waiting in it. Add a time.sleep.'); }, 12000); }; watch();
       w.onerror = (e) => { if (W === w) stop('The simulator stopped: ' + (e.message || 'it couldn’t start in this browser')); };
       w.onmessage = ({ data: m }) => { if (W !== w) return; if (m.fail) return stop('The simulator stopped: ' + m.fail.split('\n')[0]); if (!m.done) { watch(); if (m.t) say(`Working out the minute: ${Math.round(m.t)} s`); return; } stop(); run = m; if (!m.rec.length) { run.t = Math.max(run.t, 0.02); run.rec = new Float32Array([...start(), 0, 0, -1, hw.pack?.v || 0, 0, 0, 0, 0]); } t = 0; controls(true); $('dt').max = run.rec.length / run.cols - 1; bench?.path(run.rec, run.cols); verdict(m, H); play(true); };
       w.postMessage({ wasm, hw, room: room(), start: start(), code: b().code ?? MAIN, limit: 60, trim: 0.03 });
