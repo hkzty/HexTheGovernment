@@ -1,5 +1,5 @@
 // What the newer builds' checks share: power, ground, pins the program names, buttons and the small screen. No page code.
-import { hardware as base, pinsIn } from './pocket-checks.js?v=9eb6b9fc';
+import { hardware as base, pinsIn } from './pocket-checks.js?v=90867817';
 export { pinsIn };
 /** The wiring as a simulator needs it. A plugpack through a plug adapter counts as a supply, like a battery. */
 export function wired(b, cat, pico) {

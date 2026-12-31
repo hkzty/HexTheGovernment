@@ -14,3 +14,4 @@ node sim/vr/build.mjs
 node sim/glasses/build.mjs
 node sim/knob/build.mjs
 node sim/kit/build.mjs quad 'The four-legged robot’s'
+node sim/kit/build.mjs arm 'The copying arm’s'
