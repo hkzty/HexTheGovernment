@@ -1,5 +1,5 @@
 // Checks for the VR headset, the lens sums, and the wiring its simulator gets. Pure functions, no page code.
-import { hardware as base, pinsIn } from './pocket-checks.js?v=1c56d3ff';
+import { hardware as base, pinsIn } from './pocket-checks.js?v=996c0f96';
 export const PINS = ['CLK', 'DIN', 'DC', 'RST', 'BL'], NAME = { Left: 'CS_LEFT', Right: 'CS_RIGHT' };
 /** Where the picture seems to sit, for a lens and a screen this many mm behind it. Metres, or null when no eye can focus on it. */
 export const picture = (f, d) => (d >= f ? null : 1 / (1000 / d - 1000 / f));

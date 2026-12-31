@@ -1,11 +1,11 @@
 // Pure build checks. No page code in here, so tests can run it in Node.
 // A build: { parts:[{uid,id}], wires:[[uid,pin,uid,pin]], stack:bool, set:{tx,preset,hours} }
-import { runRobot } from './robot-checks.js?v=1c56d3ff';
-import { runPocket } from './pocket-checks.js?v=1c56d3ff';
-import { runConsole } from './console-checks.js?v=1c56d3ff';
-import { runVr } from './vr-checks.js?v=1c56d3ff';
-import { runGlasses } from './glasses-checks.js?v=1c56d3ff';
-import { runKnob } from './knob-checks.js?v=1c56d3ff';
+import { runRobot } from './robot-checks.js?v=996c0f96';
+import { runPocket } from './pocket-checks.js?v=996c0f96';
+import { runConsole } from './console-checks.js?v=996c0f96';
+import { runVr } from './vr-checks.js?v=996c0f96';
+import { runGlasses } from './glasses-checks.js?v=996c0f96';
+import { runKnob } from './knob-checks.js?v=996c0f96';
 export const LIMIT_EIRP = 14; // dBm = 25 mW, the cautious reading of the 2025 class licence for one fixed LoRa channel
 export const BAND = [915, 928];
 export const WANT = { sck: 'GP10', mosi: 'GP11', miso: 'GP12', cs: 'GP3', reset: 'GP15', busy: 'GP2', dio1: 'GP20', sda: 'GP4', scl: 'GP5', button: 'GP17' };

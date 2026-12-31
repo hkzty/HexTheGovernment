@@ -148,15 +148,20 @@ except OSError:\n\
 \n\
 # Swing the magnetism round once. The dial should follow by a seventh of a turn, and which way it\n\
 # goes says how the three motor wires are plugged in, so any order works.\n\
+# A hand on the dial spoils it, so it tries three times.\n\
 enable(1)\n\
-for i in range(30):\n\
-    aim(i / 10, 0); time.sleep_ms(8)\n\
-time.sleep_ms(250)\n\
-zero = angle()\n\
-for i in range(0, 257, 4):\n\
-    aim(3, i); time.sleep_ms(6)\n\
-time.sleep_ms(120)\n\
-moved = apart(angle(), zero)\n\
+for go in range(3):\n\
+    for i in range(30):\n\
+        aim(i / 10, 0); time.sleep_ms(8)\n\
+    time.sleep_ms(250)\n\
+    zero = angle()\n\
+    for i in range(0, 257, 4):\n\
+        aim(3, i); time.sleep_ms(6)\n\
+    time.sleep_ms(120)\n\
+    moved = apart(angle(), zero)\n\
+    if 480 < abs(moved) < 690:\n\
+        break\n\
+    message('LET GO', 'trying again', GOLD)\n\
 aim(0, 0)\n\
 if abs(moved) < 300:\n\
     enable(0)\n\

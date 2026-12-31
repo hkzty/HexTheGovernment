@@ -1,10 +1,10 @@
-import { MAIN } from './robot-program.js?v=1c56d3ff';
-import { MAIN as POCKET } from './pocket-program.js?v=1c56d3ff';
-import { MAIN as CONSOLE } from './console-program.js?v=1c56d3ff';
-import { MAIN as VR } from './vr-program.js?v=1c56d3ff';
-import { MAIN as GLASSES } from './glasses-program.js?v=1c56d3ff';
-import { MAIN as KNOB } from './knob-program.js?v=1c56d3ff';
-import { KNOB_WIRES, KNOB_PARTS } from './knob.js?v=1c56d3ff';
+import { MAIN } from './robot-program.js?v=996c0f96';
+import { MAIN as POCKET } from './pocket-program.js?v=996c0f96';
+import { MAIN as CONSOLE } from './console-program.js?v=996c0f96';
+import { MAIN as VR } from './vr-program.js?v=996c0f96';
+import { MAIN as GLASSES } from './glasses-program.js?v=996c0f96';
+import { MAIN as KNOB } from './knob-program.js?v=996c0f96';
+import { KNOB_WIRES, KNOB_PARTS } from './knob.js?v=996c0f96';
 const W = (u, m) => m.map(([a, p]) => [u, a, 'pico', p]);
 export const oledWires = (u = 'oled') => W(u, [['GND', 'GND#38'], ['VCC', '3V3(OUT)'], ['SCL', 'GP5'], ['SDA', 'GP4']]);
 const P = (...ids) => ids.map((id) => ({ uid: ['ws_lora_915', 'ws_lora_868'].includes(id) ? 'lora' : /^ant/.test(id) ? 'ant' : /^box/.test(id) ? 'box' : /^lipo/.test(id) ? 'bat' : id, id }));
