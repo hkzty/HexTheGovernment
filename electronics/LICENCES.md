@@ -84,7 +84,7 @@ WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWIS
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-**robot-worker.js**, **pocket-worker.js**, **console-worker.js**, **vr-worker.js**, **glasses-worker.js** and **data/micropython.json** hold MicroPython 1.29.0-6, the official WebAssembly build (PyScript variant) from https://www.npmjs.com/package/@micropython/micropython-webassembly-pyscript, source at https://github.com/micropython/micropython. The loader was changed only to take the program file from memory and to drop its command line part (`source/robot/build.mjs`):
+**robot-worker.js**, **pocket-worker.js**, **console-worker.js**, **vr-worker.js**, **glasses-worker.js**, **knob-worker.js** and **data/micropython.json** hold MicroPython 1.29.0-6, the official WebAssembly build (PyScript variant) from https://www.npmjs.com/package/@micropython/micropython-webassembly-pyscript, source at https://github.com/micropython/micropython. The loader was changed only to take the program file from memory and to drop its command line part (`source/robot/build.mjs`):
 
 ```
 The MIT License (MIT)
