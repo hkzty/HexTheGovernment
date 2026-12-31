@@ -1,6 +1,6 @@
 // The 3D bench. One unit is one millimetre. Parts are our own simple models at datasheet size.
 import * as T from './three.bundle.js?v=05751dcd';
-import { PACK3D } from './packs3d.js?v=2fd82c4b';
+import { PACK3D } from './packs3d.js?v=69dcdebc';
 const M = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 const mat = { green: M(0x1f7a46, 0.55), dark: M(0x16191d, 0.5), blue: M(0x1d4fa8, 0.5), purple: M(0x56307d, 0.5), red: M(0xb3261e, 0.5), chip: M(0x0d0f11, 0.35), steel: M(0xc9ced3, 0.3, 0.85), gold: M(0xe0b04a, 0.35, 0.8), plastic: M(0x111315, 0.75), white: M(0xf2f2ee, 0.6), pouch: M(0xb8c0c6, 0.35, 0.5), rubber: M(0x15171a, 0.85), glass: M(0x05070a, 0.15) };
 const WIRE = (n) => (/GND|^(Gnd|-)|-$/.test(n) ? 0x1b1d20 : /VCC|Vcc|3V3|VBUS|VSYS|VM|VIN|VOUT|\+/.test(n) ? 0xd43a2f : /SDA/.test(n) ? 0x2f7de0 : /SCL/.test(n) ? 0xf0c02b : 0x35a66b);
@@ -93,7 +93,6 @@ export class Bench {
   lcd(px, cv = this.lc, tex = this.lcdTex) { const x = cv.getContext('2d'); if (px) x.putImageData(new ImageData(px, 240, 280), 0, 0); else { x.fillStyle = '#05070a'; x.fillRect(0, 0, 240, 280); } tex.needsUpdate = true; this.dirty = true; }
   round(px) { const x = this.rc.getContext('2d'); if (px) x.putImageData(new ImageData(px, 240, 240), 0, 0); else { x.fillStyle = '#05070a'; x.fillRect(0, 0, 240, 240); } this.roundTex.needsUpdate = true; this.dirty = true; }
   /** Turns whatever part of this build turns. */
-  pose(uid, a) { const g = this.part(uid); if (g?.userData.pose) { g.userData.pose(a); this.dirty = true; } }
   turn(a, uid = 'motor') { const g = this.part(uid); if (g?.userData.spin) { g.userData.spin.rotation.y = -a; this.dirty = true; } }
   press(k, d) { const c = this.part('keys')?.userData.caps?.[k]; if (c) { c.position.y = d ? -1.6 : 0; this.dirty = true; } }
   layout(b, packed) {
@@ -166,7 +165,9 @@ export class Bench {
   }
   /** Path points once, then a pose per frame. */
   path(rec, cols) { if (!this.rm) return; const a = this.trail.geometry.attributes.position, n = Math.min(3100, rec.length / cols); for (let i = 0; i < n; i++) a.setXYZ(i, (rec[i * cols] - this.rms.w / 2) * 1000, -6, (this.rms.h / 2 - rec[i * cols + 1]) * 1000); a.needsUpdate = true; }
+  /** Moves the two-wheel robot in its room. With a part's name first, moves that part: legs, fingers, sliders. */
   pose(x, y, th, wl, wr, seen, n, led) {
+    if (typeof x === 'string') { const g = this.part(x); if (g?.userData.pose) { g.userData.pose(y); this.dirty = true; } return; }
     if (!this.rm) return; const X = (x - this.rms.w / 2) * 1000, Z = (this.rms.h / 2 - y) * 1000, c = Math.cos(th), s = Math.sin(th), ox = this.rig.position.x, oz = this.rig.position.z; this.rig.position.set(X - 45 * c, 0, Z + 45 * s); this.rig.rotation.y = th; const k = Object.values(this.obj).find((g) => g.userData.wheels); if (k) { k.userData.wheels.L.rotation.z = -wl; k.userData.wheels.R.rotation.z = -wr; }
     this.trail.geometry.setDrawRange(0, n); this.beam.visible = seen > 0; this.beam.position.set(X + 65 * c, 70, Z - 65 * s); this.beam.rotation.y = th; this.beam.scale.set(Math.max(1, seen * 10), 1, Math.max(1, seen * 10)); if (this.follow) { const dx = this.rig.position.x - ox, dz = this.rig.position.z - oz; this.cam.position.x += dx; this.cam.position.z += dz; this.c.target.x += dx; this.c.target.z += dz; } const pc = this.part('pico'); if (pc) { pc.userData.led ??= (() => { const m = new T.Mesh(new T.SphereGeometry(4, 10, 8), new T.MeshBasicMaterial({ color: 0x7dff8a })); m.position.set(-20, 3, -6); pc.add(m); return m; })(); pc.userData.led.visible = !!led; } this.dirty = true;
   }

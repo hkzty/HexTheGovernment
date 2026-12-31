@@ -14,4 +14,13 @@ def ticks_us(): return _sim.us()
 ticks_cpu = ticks_us
 def ticks_add(t, d): return (t + d) & (_P - 1)
 def ticks_diff(a, b): return ((a - b + _P // 2) & (_P - 1)) - _P // 2
-def time(): return _sim.ms() // 1000
+_off = 0    # ntptime sets this, as it sets the clock inside a real Pico
+def time(): return _off + _sim.ms() // 1000
+def gmtime(t=None):
+    t = time() if t is None else int(t)
+    d, s = divmod(t, 86400); w = (d + 3) % 7; z = d + 719468; e = z // 146097; a = z - e * 146097
+    y = (a - a // 1460 + a // 36524 - a // 146096) // 365; n = a - (365 * y + y // 4 - y // 100); m = (5 * n + 2) // 153
+    mo = m + 3 if m < 10 else m - 9; Y = y + e * 400 + (mo <= 2)
+    leap = Y % 4 == 0 and (Y % 100 != 0 or Y % 400 == 0); q = (0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)[mo - 1] + n - (153 * m + 2) // 5 + 1 + (leap and mo > 2)
+    return (Y, mo, n - (153 * m + 2) // 5 + 1, s // 3600, s // 60 % 60, s % 60, w, q)
+localtime = gmtime

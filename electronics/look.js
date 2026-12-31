@@ -1,8 +1,8 @@
 // The VR headset's Look tab. MicroPython runs in a worker in step with the clock. You turn the head by dragging,
 // with the arrow keys, or by moving the phone in your hand.
-import { hardware, sight } from './vr-checks.js?v=2fd82c4b';
-import { MAIN } from './vr-program.js?v=2fd82c4b';
-import { W, H, head, mul, turnOf, unit } from './vr-core.js?v=2fd82c4b';
+import { hardware, sight } from './vr-checks.js?v=69dcdebc';
+import { MAIN } from './vr-program.js?v=69dcdebc';
+import { W, H, head, mul, turnOf, unit } from './vr-core.js?v=69dcdebc';
 const KEY = { x: 'a', z: 'b', enter: 'a' }, GO = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }, D = Math.PI / 180;
 export function lookTab({ $, load, S, cat, pico, bench, redraw }) {
   let wasm = null, w = null, on = false, seen = 0, dog = 0, lines = [], shown = false, last = null, yaw = 0, pitch = 0, feel = null, held = {}, shots = [], turning = {}, raf = 0; const b = () => S().b, cv = [$('le0'), $('le1')], box = $('lbox'), eyes = $('leyes'), say = (x) => ($('lstat').textContent = x);
@@ -33,7 +33,7 @@ export function lookTab({ $, load, S, cat, pico, bench, redraw }) {
     if (on) { big(false); return clear('Off.'); } if (matchMedia('(max-width:899px)').matches) big(true); clear(); const h = hardware(b(), cat, pico); if (!h.brain || !h.hw.brain) return big(false), say(h.brain ? 'The Pico never gets safe power, so nothing runs. The Check tab says why.' : 'Add a Pico first.'); $('lon').disabled = true;
     try {
       if (!wasm) { say('Loading MicroPython, 0.3 MB…'); const [f] = await load('micropython.json'); wasm = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-      const me = (w = new Worker('vr-worker.js?v=2fd82c4b')); on = true; seen = performance.now(); let up = false, lit = false; say('Starting. It measures the motion sensor for a second or two, so it wants to be still.'); enable();
+      const me = (w = new Worker('vr-worker.js?v=69dcdebc')); on = true; seen = performance.now(); let up = false, lit = false; say('Starting. It measures the motion sensor for a second or two, so it wants to be still.'); enable();
       dog = setInterval(() => { if (w !== me || document.hidden) return; if (performance.now() - seen > (up ? 7000 : 20000)) return halt('The program got stuck in a loop with no waiting in it. Its main loop needs a time.sleep_ms, outside any function.'); me.postMessage({ ping: 1 }); }, 1000);
       me.onerror = (e) => w === me && halt('The simulator stopped: ' + (e.message || 'it couldn’t start in this browser'));
       me.onmessage = ({ data: m }) => {

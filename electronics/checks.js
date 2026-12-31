@@ -1,11 +1,11 @@
 // Pure build checks. No page code in here, so tests can run it in Node.
 // A build: { parts:[{uid,id}], wires:[[uid,pin,uid,pin]], stack:bool, set:{tx,preset,hours} }
-import { runRobot } from './robot-checks.js?v=2fd82c4b';
-import { runPocket } from './pocket-checks.js?v=2fd82c4b';
-import { runConsole } from './console-checks.js?v=2fd82c4b';
-import { runVr } from './vr-checks.js?v=2fd82c4b';
-import { runGlasses } from './glasses-checks.js?v=2fd82c4b';
-import { runKnob } from './knob-checks.js?v=2fd82c4b';
+import { runRobot } from './robot-checks.js?v=69dcdebc';
+import { runPocket } from './pocket-checks.js?v=69dcdebc';
+import { runConsole } from './console-checks.js?v=69dcdebc';
+import { runVr } from './vr-checks.js?v=69dcdebc';
+import { runGlasses } from './glasses-checks.js?v=69dcdebc';
+import { runKnob } from './knob-checks.js?v=69dcdebc';
 /** The newer builds put their own checks here (packs.js). */
 export const RUN = {};
 export const LIMIT_EIRP = 14; // dBm = 25 mW, the cautious reading of the 2025 class licence for one fixed LoRa channel

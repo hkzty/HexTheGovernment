@@ -1,0 +1,1 @@
+import { runner, serve } from '../kit/worker.mjs'; import { Flap } from './core.mjs'; import ntp from './ntp.py'; export const go = runner(Flap, { think: 0.0002, files: () => ({ 'ntptime.py': ntp }), sim: (r) => ({ wall: () => r.wall() }) }); serve(go);
