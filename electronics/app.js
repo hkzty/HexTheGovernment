@@ -1,13 +1,13 @@
-import { Bench } from './view3d.js?v=6163c2d6';
-import { run, wiring, pinsOf, fmtH, LIMIT_EIRP } from './checks.js?v=6163c2d6';
-import { PRESETS, ROBOT_WIRES } from './builds.js?v=6163c2d6';
-import { driveTab } from './drive.js?v=6163c2d6';
-import { pinsIn } from './robot-checks.js?v=6163c2d6';
-import * as Mesh from './mesh.js?v=6163c2d6';
-import { LATER } from './later.js?v=6163c2d6';
+import { Bench } from './view3d.js?v=793bc618';
+import { run, wiring, pinsOf, fmtH, LIMIT_EIRP } from './checks.js?v=793bc618';
+import { PRESETS, ROBOT_WIRES } from './builds.js?v=793bc618';
+import { driveTab } from './drive.js?v=793bc618';
+import { pinsIn } from './robot-checks.js?v=793bc618';
+import * as Mesh from './mesh.js?v=793bc618';
+import { LATER } from './later.js?v=793bc618';
 {
   const $ = (i) => document.getElementById(i), esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), cl = (x) => JSON.parse(JSON.stringify(x)), money = (n) => '$' + n.toFixed(2);
-  const load = async (f) => (await fetch('data/' + f + '?v=6163c2d6')).json();
+  const load = async (f) => (await fetch('data/' + f + '?v=793bc618')).json();
   const TABS = [['parts', 'Parts'], ['wire', 'Wiring'], ['check', 'Check'], ['run', 'Run'], ['mesh', 'Mesh'], ['drive', 'Drive'], ['order', 'Order'], ['next', 'Next']];
   const KIND = { brain: 'Processor', radio: 'Radio', screen: 'Screen', button: 'Button', gps: 'GPS', sensor: 'Sensor', battery: 'Battery', antenna: 'Antenna', lead: 'Antenna lead', box: 'Box', wire: 'Wires', cable: 'Cable', ready: 'Ready-made node', chassis: 'Base and motors', driver: 'Motor driver', sonar: 'Distance sensor', regulator: 'Regulator', breadboard: 'Breadboard' };
   const NODES = [{ x: 0, y: 0.1, pl: 'street' }, { x: 0.9, y: -0.15, pl: 'street' }, { x: 1.8, y: 0.15, pl: 'street' }];
@@ -30,7 +30,7 @@ import { LATER } from './later.js?v=6163c2d6';
 
     // ---------- parts
     const facts = (q) => `<dl>${q.facts.map(([k, v, u, l]) => `<dt>${esc(k)}</dt><dd>${esc(v)}${u ? ` <a href="${esc(u)}" target="_blank" rel="noopener">${l === 'maker' ? 'maker' : l === 'seller' ? 'shop' : 'source'}</a>` : ''}</dd>`).join('')}</dl>`;
-    const price = (q) => (q.offers.length ? money(q.offers[Math.min(S.pick[q.id] || 0, q.offers.length - 1)].price) : q.inbox ? 'in the radio’s box' : 'not sold here');
+    const price = (q) => (q.offers.length ? money(q.offers[Math.min(S.pick[q.id] || 0, q.offers.length - 1)].price * (q.need || 1)) : q.inbox ? 'in the radio’s box' : 'not sold here');
     const parts = () => {
       $('mine').innerHTML = S.b.parts.map((p) => `<li class="row" id="r-${p.uid}"><strong>${esc(c(p).name)}</strong><button class="t" data-del="${p.uid}" aria-label="Remove ${esc(c(p).name)}">Remove</button><details data-u="${p.uid}" ${S.open === p.uid ? 'open' : ''}><summary>${KIND[c(p).kind]}, ${price(c(p))}</summary>${facts(c(p))}</details></li>`).join('') || '<li class="s">Nothing yet. Add a processor and a radio, or start from a build at the top.</li>';
       $('cat').innerHTML = list.filter((q) => (!q.for || q.for === kindOf()) && !S.b.parts.some((p) => p.id === q.id)).map((q) => `<li class="row"><strong>${esc(q.name)}</strong><button data-add="${q.id}" aria-label="Add ${esc(q.name)}">Add</button><span class="s">${KIND[q.kind]}, ${price(q)}. ${q.mm[2] > 5 && q.mm[0] < 300 ? q.mm.slice(0, 3).join(' × ') + ' mm.' : ''} ${esc(q.tag || '')}</span></li>`).join('');
@@ -88,7 +88,7 @@ import { LATER } from './later.js?v=6163c2d6';
 
     // ---------- the simulator
     let fw = null, setups = null; const files = async (say) => { if (fw) return; say('Loading the firmware, 0.8 MB…'); const [[f], s] = await Promise.all([load('firmware.json'), load('setups.json')]); const gz = Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0)); fw = { base: f.base, bytes: new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) }; setups = s; };
-    class Sim { constructor(init) { this.w = new Worker('sim-worker.js?v=6163c2d6'); this.q = []; this.w.onmessage = (e) => { const r = this.q.shift(); e.data.error ? r?.[1](new Error(e.data.error)) : r?.[0](e.data); }; this.w.onerror = (e) => this.q.shift()?.[1](new Error(e.message || 'worker failed')); this.up = this.ask({ init }); } ask(m) { return new Promise((a, b) => { this.q.push([a, b]); this.w.postMessage(m); }); } stop() { this.w.terminate(); this.q = []; } }
+    class Sim { constructor(init) { this.w = new Worker('sim-worker.js?v=793bc618'); this.q = []; this.w.onmessage = (e) => { const r = this.q.shift(); e.data.error ? r?.[1](new Error(e.data.error)) : r?.[0](e.data); }; this.w.onerror = (e) => this.q.shift()?.[1](new Error(e.message || 'worker failed')); this.up = this.ask({ init }); } ask(m) { return new Promise((a, b) => { this.q.push([a, b]); this.w.postMessage(m); }); } stop() { this.w.terminate(); this.q = []; } }
     const drawOled = (cv, o) => { const x = cv.getContext('2d'), im = x.createImageData(128, 64); for (let i = 0; i < 8192; i++) { const on = o && o.on && ((o.ram[(i >> 10) * 128 + (i & 127)] >> ((i >> 7) & 7)) & 1) !== +!!o.inv; im.data.set(on ? [190, 232, 255, 255] : [4, 8, 14, 255], i * 4); } x.putImageData(im, 0, 0); };
     drawOled($('oled'), null); let sim = null, logs = [], down = false, seen = null;
     const simWiring = () => { const { w } = wiring(S.b, cat, pico), burnt = new Set(R.list.filter((x) => x.level === 'bad' && /Power|Voltage/.test(x.area)).flatMap((x) => x.parts)), scr = S.b.parts.find((p) => c(p).kind === 'screen'); const o = {}; if (w.lora) o.lora = w.lora; if (w.screen && w.screen.sda != null && w.screen.scl != null) o.oled = { ...w.screen, power: w.screen.power && !burnt.has(scr.uid) }; if (w.button?.pin != null) o.button = w.button; return o; };

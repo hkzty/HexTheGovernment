@@ -1,12 +1,12 @@
 // The robot's Drive tab: runs the program in a worker, then plays the minute back.
-import { touches, BODY } from './robot-core.js?v=6163c2d6';
-import { hardware, ROOM } from './robot-checks.js?v=6163c2d6';
-import { MAIN } from './robot-program.js?v=6163c2d6';
+import { touches, BODY } from './robot-core.js?v=793bc618';
+import { hardware, ROOM } from './robot-checks.js?v=793bc618';
+import { MAIN } from './robot-program.js?v=793bc618';
 export function driveTab({ $, esc, load, S, cat, pico, bench, save, redraw, R }) {
   let wasm = null, W = null, run = null, t = 0, playing = false, fast = false, last = 0, drag = null, dog = 0; const b = () => S().b, room = () => (b().room ??= JSON.parse(JSON.stringify(ROOM))), start = () => (b().start ??= [0.35, 0.35, 0.3]); const cv = $('room');
   const say = (x) => ($('dstat').textContent = x);
   const fig = (a) => ($('dfig').innerHTML = a.map(([v, l]) => `<div><div class="big">${v}</div><span>${l}</span></div>`).join('')); const idle = () => fig([['–', 'driven'], ['–', 'battery'], ['–', 'to the next thing']]); idle();
-  const at = () => { if (!run?.rec?.length) return null; const C = run.cols, n = run.rec.length / C, i = Math.min(n - 1, Math.floor((t * 1000) / 20)); return { i, n, r: run.rec.subarray(i * C, i * C + C) }; };
+  const at = () => { if (!run?.rec?.length) return null; const C = run.cols, n = run.rec.length / C, i = Math.max(0, Math.min(n - 1, Math.floor((t * 1000) / 20))); return { i, n, r: run.rec.subarray(i * C, i * C + C) }; };
   const plan = () => {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; const dp = Math.min(devicePixelRatio, 2); cv.width = w * dp; cv.height = h * dp; const x = cv.getContext('2d'), rm = room(), k = (w * dp) / rm.w, Y = (v) => (rm.h - v) * k, css = getComputedStyle(document.body), key = css.getPropertyValue('--key').trim() || '#0f5c71', q = at(), p = q ? q.r : start(); void key;
     x.fillStyle = '#1b6f86'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#d08a48'; for (const [a, c, bw, bh] of rm.boxes) x.fillRect(a * k, Y(c + bh), bw * k, bh * k);
@@ -17,7 +17,7 @@ export function driveTab({ $, esc, load, S, cat, pico, bench, save, redraw, R })
     const q = at(), s = start(); if (bench && bench.mode === 'drive') q ? bench.pose(q.r[0], q.r[1], q.r[2], q.r[3], q.r[4], q.r[5], q.i, q.r[9]) : bench.pose(s[0], s[1], s[2], 0, 0, 0, 0, 0); plan(); if (!q) return; let d = 0; for (let i = 5; i <= q.i; i += 5) d += Math.hypot(run.rec[i * run.cols] - run.rec[(i - 5) * run.cols], run.rec[i * run.cols + 1] - run.rec[(i - 5) * run.cols + 1]);
     fig([[d.toFixed(1) + ' m', 'driven'], [q.r[6].toFixed(1) + ' V', 'battery'], [q.r[5] > 0 ? Math.round(q.r[5]) + ' cm' : '–', 'to the next thing']]); $('dt').value = q.i; say(`${t.toFixed(1)} of ${run.t.toFixed(0)} s`); const o = run.out.filter(([a]) => a <= t); $('dlog').textContent = o.map(([a, l]) => `${a.toFixed(2).padStart(6)}  ${l}`).join('\n') + (run.err && t >= run.t - 0.03 ? `\n\n${run.err}` : '') || 'Nothing yet.'; $('dlog').scrollTop = 1e6;
   };
-  const loop = (now) => { if (!playing) return; t = Math.min(run.t, t + (Math.min(100, now - last) / 1000) * (fast ? 3 : 1)); last = now; frame(); if (t >= run.t) { playing = false; $('dplay').textContent = 'Play again'; } else requestAnimationFrame(loop); };
+  const loop = (now) => { if (!playing) return; t = Math.min(run.t, t + (Math.max(0, Math.min(100, now - last)) / 1000) * (fast ? 3 : 1)); last = now; frame(); if (t >= run.t) { playing = false; $('dplay').textContent = 'Play again'; } else requestAnimationFrame(loop); };
   const play = (on) => { if (on && t >= run.t) t = 0; playing = on; $('dplay').textContent = on ? 'Pause' : 'Play'; if (on) { last = performance.now(); requestAnimationFrame(loop); } };
   const controls = (on) => ($('dplay').disabled = $('dfast').disabled = $('dt').disabled = !on);
   const lv = (l, x, f) => `<div class="lv ${l}"><i></i><span>${esc(x)}${f ? `<em>${esc(f)}</em>` : ''}</span></div>`;
@@ -36,7 +36,7 @@ export function driveTab({ $, esc, load, S, cat, pico, bench, save, redraw, R })
     if (hw.sonar?.on && hw.sonar.v > 3.6) { hw.sonar.on = 0; } $('dgo').disabled = true;
     try {
       if (!wasm) { say('Loading MicroPython, 0.3 MB…'); const [f] = await load('micropython.json'); wasm = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-      say('Working out the minute…'); const w = (W = new Worker('robot-worker.js?v=6163c2d6')); const watch = () => { clearTimeout(dog); dog = setTimeout(() => { if (W !== w) return; stop('The program got stuck in a loop with no waiting in it. Add a time.sleep.'); }, 12000); }; watch();
+      say('Working out the minute…'); const w = (W = new Worker('robot-worker.js?v=793bc618')); const watch = () => { clearTimeout(dog); dog = setTimeout(() => { if (W !== w) return; stop('The program got stuck in a loop with no waiting in it. Add a time.sleep.'); }, 12000); }; watch();
       w.onerror = (e) => { if (W === w) stop('The simulator stopped: ' + (e.message || 'it couldn’t start in this browser')); };
       w.onmessage = ({ data: m }) => { if (W !== w) return; if (m.fail) return stop('The simulator stopped: ' + m.fail.split('\n')[0]); if (!m.done) { watch(); if (m.t) say(`Working out the minute: ${Math.round(m.t)} s`); return; } stop(); run = m; if (!m.rec.length) { run.t = Math.max(run.t, 0.02); run.rec = new Float32Array([...start(), 0, 0, -1, hw.pack?.v || 0, 0, 0, 0, 0]); } t = 0; controls(true); $('dt').max = run.rec.length / run.cols - 1; bench?.path(run.rec, run.cols); verdict(m, H); play(true); };
       w.postMessage({ wasm, hw, room: room(), start: start(), code: b().code ?? MAIN, limit: 60, trim: 0.03 });
