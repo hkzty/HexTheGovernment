@@ -1,5 +1,5 @@
 // Checks for the four-legged robot, and the wiring its simulator gets. Pure functions, no page code.
-import { wired, kit } from './kit-checks.js?v=76983cb7';
+import { wired, kit } from './kit-checks.js?v=2fd82c4b';
 export const LEGS = [['FL', 'front left'], ['FR', 'front right'], ['BL', 'back left'], ['BR', 'back right']], JOINTS = LEGS.flatMap(([k, n]) => [[k + ' hip', k + '_HIP', n + ' hip'], [k + ' foot', k + '_FOOT', n + ' foot']]);
 export function hardware(b, cat, pico) {
   const H = wired(b, cat, pico), { hw, at, gp, gnd } = H, s = H.P('servos'), cap = H.P('cap'); Object.assign(H, { servos: s, cap }); const U = s ? s.uid + '.' : '?.'; at.sv = JOINTS.map(([n]) => ({ sig: gp(`${U}${n} signal`), plus: H.main(`${U}${n} +`), v: H.volts(`${U}${n} +`), gnd: gnd(`${U}${n} −`) }));

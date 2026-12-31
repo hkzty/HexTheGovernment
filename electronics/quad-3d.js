@@ -1,7 +1,7 @@
 // The four-legged robot in 3D: eight servos, legs and body.
 import * as T from './three.bundle.js?v=05751dcd';
-import { HIP, BASE, L1, L2, FACE } from './quad-core.js?v=76983cb7';
-import { LEGS } from './quad-checks.js?v=76983cb7';
+import { HIP, BASE, L1, L2, FACE } from './quad-core.js?v=2fd82c4b';
+import { LEGS } from './quad-checks.js?v=2fd82c4b';
 const F = -8, D = Math.PI / 180, HY = 34; // how high its hips sit when it stands
 export default {
   make: {

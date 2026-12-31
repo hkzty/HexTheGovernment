@@ -1,9 +1,9 @@
 // The AI glasses' Wear tab. MicroPython runs in a worker in step with the clock, and a pretend computer
 // answers it over pretend Wi-Fi. You see the scene, the scrap of mirror, and the words floating in it.
-import { hardware, wide } from './glasses-checks.js?v=76983cb7';
-import { sight } from './vr-checks.js?v=76983cb7';
-import { MAIN, SERVER } from './glasses-program.js?v=76983cb7';
-import { ANSWERS, SPEECH, head } from './glasses-core.js?v=76983cb7';
+import { hardware, wide } from './glasses-checks.js?v=2fd82c4b';
+import { sight } from './vr-checks.js?v=2fd82c4b';
+import { MAIN, SERVER } from './glasses-program.js?v=2fd82c4b';
+import { ANSWERS, SPEECH, head } from './glasses-core.js?v=2fd82c4b';
 const KEY = { x: 'a', z: 'b', enter: 'a' }, D = Math.PI / 180, W = 720, H = 480, DEG = W / 78;
 export function wearTab({ $, esc, load, S, cat, pico, bench, redraw }) {
   let wasm = null, w = null, on = false, seen = 0, dog = 0, lines = [], shown = false, last = null, yaw = 0, pitch = 0, dip = 0, held = {}; const b = () => S().b, cv = $('wview'), box = $('wbox'), say = (x) => ($('wstat').textContent = x), tile = document.createElement('canvas'); tile.width = 128; tile.height = 64;
@@ -37,7 +37,7 @@ export function wearTab({ $, esc, load, S, cat, pico, bench, redraw }) {
     if (on) { big(false); return clear('Off.'); } if (matchMedia('(max-width:899px)').matches) big(true); clear(); const h = hardware(b(), cat, pico); if (!h.brain || !h.hw.brain) return big(false), say(h.brain ? 'The Pico never gets safe power, so nothing runs. The Check tab says why.' : 'Add a Pico first.'); $('won').disabled = true;
     try {
       if (!wasm) { say('Loading MicroPython, 0.3 MB…'); const [f] = await load('micropython.json'); wasm = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-      const me = (w = new Worker('glasses-worker.js?v=76983cb7')); on = true; seen = performance.now(); let up = false; say('Starting. It looks for your Wi-Fi first.'); enable();
+      const me = (w = new Worker('glasses-worker.js?v=2fd82c4b')); on = true; seen = performance.now(); let up = false; say('Starting. It looks for your Wi-Fi first.'); enable();
       dog = setInterval(() => { if (w !== me || document.hidden) return; if (performance.now() - seen > (up ? 7000 : 20000)) return halt('The program got stuck in a loop with no waiting in it. Its main loop needs a time.sleep_ms, outside any function.'); me.postMessage({ ping: 1 }); }, 1000);
       me.onerror = (e) => w === me && halt('The simulator stopped: ' + (e.message || 'it couldn’t start in this browser'));
       me.onmessage = ({ data: m }) => {

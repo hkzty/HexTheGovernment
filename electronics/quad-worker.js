@@ -1,4 +1,4 @@
-/* The four-legged robot's simulator worker. Holds MicroPython 1.29 (MIT, Copyright 2013-2026 Damien P. George and contributors), its official WebAssembly build, and our own simulated parts. */
+/* The four-legged robot’s simulator worker. Holds MicroPython 1.29 (MIT, Copyright 2013-2026 Damien P. George and contributors), its official WebAssembly build, and our own simulated parts. */
 (() => {
   var __create = Object.create;
   var __defProp = Object.defineProperty;
@@ -2040,6 +2040,8 @@ class I2S:
     def readinto(self, b): return _sim.i2sin(self._i, addressof(b), len(b))
     def write(self, b): return _sim.i2sout(self._i, addressof(b), len(b))
     def irq(self, h): _no("I2S.irq")
+    @staticmethod
+    def shift(*, buf, bits, shift): _sim.shift(addressof(buf), len(buf), shift)
     def deinit(self): _sim.i2s(self._i, -1, -1, 0, 0, 0, 0)
 def SoftI2C(*a, **k): _no("SoftI2C")
 def SoftSPI(*a, **k): _no("SoftSPI")
@@ -2047,6 +2049,43 @@ def UART(*a, **k): _no("UART")
 def Timer(*a, **k): _no("Timer")
 def freq(*a): return 125000000
 def reset(): raise SystemExit
+
+def idle(): _sim.adv(0.0005)
+def disable_irq(): return 0
+def enable_irq(s=0): pass
+class USBDevice:
+    """The Pico's own USB port, with a pretend computer on the other end that asks what's plugged in, as a real one does."""
+    XFER_SUCCESS = 0
+    class _Built:
+        def __init__(self, cdc):
+            self.desc_dev = b'\\x12\\x01\\x00\\x02\\xef\\x02\\x01\\x40\\x8a\\x2e\\x05\\x00\\x00\\x01\\x01\\x02\\x03\\x01'
+            self.desc_cfg = b'\\x09\\x02\\x09\\x00\\x02\\x01\\x00\\x80\\x7d' if cdc else b''
+            self.itf_max = 2 if cdc else 0; self.ep_max = 3 if cdc else 0; self.str_max = 5 if cdc else 4
+    BUILTIN_NONE = _Built(0); BUILTIN_DEFAULT = _Built(1); BUILTIN_CDC = BUILTIN_DEFAULT
+    def __init__(self): self._a = False; self.builtin_driver = self.BUILTIN_NONE
+    def config(self, dev, cfg, strs, open_cb, reset_cb, ctrl_cb, xfer_cb): self._c = (dev, bytes(cfg), strs, open_cb, reset_cb, ctrl_cb, xfer_cb)
+    def active(self, v=None):
+        if v is None: return self._a
+        if v and not self._a:
+            self._a = True; _sim.adv(0.4); cfg = self._c[1]; _sim.usbup(int(self.builtin_driver is not self.BUILTIN_NONE)); i = cfg[0]; cuts = []
+            while i < len(cfg):
+                if cfg[i + 1] == 4: cuts.append(i)
+                if cfg[i] == 0: raise ValueError("bad descriptor")
+                i += cfg[i]
+            for a, b in zip(cuts, cuts[1:] + [len(cfg)]):
+                d = cfg[a:b]; n = d[2]; ep = 0; i = 0; hid = False
+                while i < len(d):
+                    if d[i + 1] == 5: ep = d[i + 2]
+                    if d[i + 1] == 0x21: hid = True
+                    i += d[i]
+                self._c[3](d)
+                if hid: _sim.usbitf(ep, d[7], hexlify(bytes(self._c[5](1, bytes((0x81, 6, 0, 0x22, n, 0, 0xff, 0))))).decode())
+        elif not v: self._a = False
+        return self._a
+    def submit_xfer(self, ep, data):
+        _sim.adv(0.004); _sim.usb(ep, hexlify(bytes(data)).decode()); self._c[6](ep, 0, len(data)); return True
+    def stall(self, ep, *a): return False
+    def remote_wakeup(self): return True
 `;
 
   // sim/kit/time.py
@@ -2121,11 +2160,15 @@ class socket:
     def close(self): pass
 `;
 
+  // sim/kit/select.py
+  var select_default = "# Stand-in for MicroPython's select module: tells the program when its USB serial line has something to read.\nimport _sim\nPOLLIN = 1; POLLOUT = 4; POLLERR = 8; POLLHUP = 16\nclass poll:\n    def __init__(self): self._o = []\n    def register(self, o, m=1): self._o.append(o)\n    def unregister(self, o): self._o.remove(o)\n    def poll(self, ms=-1): return [(o, 1) for o in self._o] if _sim.waiting() else []\n    ipoll = poll\ndef select(r, w, x, t=None): return (r if _sim.waiting() else [], w, [])\n";
+
   // sim/kit/worker.mjs
   var runner = (World, { think = 2e-3, every = 0.016, heap = 17e4, files = () => ({}), sim = () => ({}) } = {}) => async function go2(m, post, port, o = {}) {
     const r = new World(m), now = o.now || (() => performance.now());
     let base = 0, held = false, free = null, lines = 0, told = -1, ver = -1, yielded = now(), waiting = [];
     const say = (s) => {
+      if (r.said?.(s)) return;
       if (o.fast || lines++ < 600) post({ line: [+r.t.toFixed(2), s] });
     };
     const fresh = /* @__PURE__ */ new Set(), late = /* @__PURE__ */ new Set();
@@ -2153,7 +2196,7 @@ class socket:
       for (const f of waiting) f();
       waiting = [];
     };
-    const mp = await loadMicroPython({ wasm: m.wasm, fail: (e) => post({ fail: String(e?.message || e) }), url: "x", heapsize: heap, stdout: say, stderr: say });
+    const mp = await loadMicroPython({ wasm: m.wasm, fail: (e) => post({ fail: String(e?.message || e) }), url: "x", heapsize: heap, stdin: () => r.typed?.length ? r.typed.shift() : null, stdout: say, stderr: say });
     port.mp = mp;
     const show = (all) => {
       if (r.oled.version !== ver) {
@@ -2193,20 +2236,35 @@ class socket:
     }, read: (n2) => {
       r.t += 3e-6;
       return r.read(n2);
-    }, pwm: (n2, f, d) => r.pwm(n2, f, d), adc: (n2) => r.adc(n2), spi: (...a) => r.spi(...a), out: (c, d, a, n2) => r.out(c, d, mem(a, n2)), i2c: (d, c, a, h, n2) => r.i2c(d, c, a, h, n2), i2s: (...a) => r.i2s?.(...a), i2sin: (i, a, n2) => r.i2sin(i, mem(a, n2)), i2sout: (i, a, n2) => r.i2sout(i, mem(a, n2)), wifi: () => m.hw.wifi ? 1 : 0, radio: (i, on) => {
+    }, pwm: (n2, f, d) => r.pwm(n2, f, d), adc: (n2) => r.adc(n2), spi: (...a) => r.spi(...a), out: (c, d, a, n2) => r.out(c, d, mem(a, n2)), i2c: (d, c, a, h, n2) => r.i2c(d, c, a, h, n2), i2s: (...a) => r.i2s?.(...a), i2sin: (i, a, n2) => r.i2sin(i, mem(a, n2)), i2sout: (i, a, n2) => r.i2sout(i, mem(a, n2)), waiting: () => (r.move(), r.typed?.length ? 1 : 0), wifi: () => m.hw.wifi ? 1 : 0, radio: (i, on) => {
       r.radio = on ? i ? "ap" : "sta" : "";
     }, ask: () => {
       r.move();
       return (r.asks ||= []).shift() || "";
     }, told: (n2) => {
       r.told = n2;
+    }, shift: (a, n2, k) => {
+      const v = new DataView(mp._module.HEAPU8.buffer, a, n2);
+      for (let i = 0; i + 1 < n2; i += 2) {
+        const x = v.getInt16(i, true);
+        v.setInt16(i, k < 0 ? x >> -k : Math.max(-32768, Math.min(32767, x << k)), true);
+      }
     }, ...sim(r, mem) });
-    try {
-      mp.FS.mkdir("/lib");
-    } catch {
+    const made = /* @__PURE__ */ new Set();
+    const dir = (d) => {
+      if (made.has(d)) return;
+      made.add(d);
+      try {
+        mp.FS.mkdir(d);
+      } catch {
+      }
+    };
+    dir("/lib");
+    for (const [k, v] of Object.entries({ "machine.py": machine_default, "time.py": time_default, "network.py": network_default, "socket.py": socket_default, "select.py": select_default, ...files(m) })) {
+      k.split("/").slice(0, -1).reduce((p, x) => (dir(p + "/" + x), p + "/" + x), "/lib");
+      mp.FS.writeFile("/lib/" + k, v);
     }
-    for (const [k, v] of Object.entries({ "machine.py": machine_default, "time.py": time_default, "network.py": network_default, "socket.py": socket_default, ...files(m) })) mp.FS.writeFile("/lib/" + k, v);
-    mp.runPython("import sys\nsys.path[:]=['/lib','/']\nimport machine,time\nsys.modules['machine']=machine\nsys.modules['utime']=time\nsys.modules['time']=time\ndel machine\ndel time");
+    mp.runPython("import sys\nsys.path[:]=['/lib','/']\nimport machine,time,select\nsys.modules['machine']=machine\nsys.modules['utime']=time\nsys.modules['time']=time\nsys.modules['select']=select\ndel machine\ndel time\ndel select");
     const { src, n } = wakeful(m.code);
     base = now();
     post({ up: 1, waits: n });

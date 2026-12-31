@@ -1,5 +1,4 @@
 export const LATER = [
-  { name: 'Volume and shortcut deck', ok: 'Realistic', d: 'A slider for each app’s volume, and keys that fire off shortcuts.', n: 'Parts not priced yet', u: ['https://github.com/omriharel/deej', 'deej'] },
   { name: 'Split-flap board', ok: 'Realistic', d: 'Clattering flaps spell out the time or a message, like the old airport boards.', n: 'Parts not priced yet', u: ['https://github.com/scottbez1/splitflap', 'Splitflap'] },
   { name: 'Drone flight controller', ok: 'Realistic on the bench', d: 'A Pico and a motion sensor hold a quadcopter level, in code you write. Flying one has its own rules, below.', n: 'Parts not priced yet', u: ['https://github.com/TimHanewich/scout', 'Scout'] },
   { name: 'Ham radio position tracker', ok: 'Realistic, needs a licence', d: 'Nearly the same parts at 433 MHz. You need an amateur qualification and call sign, and nothing sent may be encrypted. Its firmware runs only on ESP32, which this simulator can’t do.', n: '6 to 9 parts', u: ['https://github.com/richonguzman/LoRa_APRS_Tracker', 'Open firmware'] },
