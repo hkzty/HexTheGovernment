@@ -1,0 +1,2 @@
+import fs from 'fs'; import { player } from '../kit/lib.mjs'; export * from '../kit/lib.mjs'; export const VOICES = JSON.parse(fs.readFileSync(new URL('../../site/data/voices.json', import.meta.url)));
+export const HW = { brain: 1, wifi: 1, mic: { on: 1, sck: 10, ws: 11, sd: 12, right: 0 }, amp: { on: 1, sck: 18, ws: 19, sd: 20 }, screen: { sda: 4, scl: 5, addr: 0x3c, on: 1 }, keys: { a: 14, b: 15 } }; const P = await player('speaker', HW); export const MAIN = P.MAIN, play = (o) => P.play({ set: { voices: VOICES }, ...o });

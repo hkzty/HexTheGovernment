@@ -1,6 +1,6 @@
 // The 3D bench. One unit is one millimetre. Parts are our own simple models at datasheet size.
 import * as T from './three.bundle.js?v=05751dcd';
-import { PACK3D } from './packs3d.js?v=d6638892';
+import { PACK3D } from './packs3d.js?v=76983cb7';
 const M = (c, r = 0.6, m = 0) => new T.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
 const mat = { green: M(0x1f7a46, 0.55), dark: M(0x16191d, 0.5), blue: M(0x1d4fa8, 0.5), purple: M(0x56307d, 0.5), red: M(0xb3261e, 0.5), chip: M(0x0d0f11, 0.35), steel: M(0xc9ced3, 0.3, 0.85), gold: M(0xe0b04a, 0.35, 0.8), plastic: M(0x111315, 0.75), white: M(0xf2f2ee, 0.6), pouch: M(0xb8c0c6, 0.35, 0.5), rubber: M(0x15171a, 0.85), glass: M(0x05070a, 0.15) };
 const WIRE = (n) => (/GND|^(Gnd|-)|-$/.test(n) ? 0x1b1d20 : /VCC|Vcc|3V3|VBUS|VSYS|VM|VIN|VOUT|\+/.test(n) ? 0xd43a2f : /SDA/.test(n) ? 0x2f7de0 : /SCL/.test(n) ? 0xf0c02b : 0x35a66b);

@@ -1,5 +1,4 @@
 export const LATER = [
-  { name: 'Talking AI speaker', ok: 'Realistic', d: 'Hold the button and ask. An AI on your own computer answers out loud.', n: 'Parts not priced yet', u: ['https://github.com/78/xiaozhi-esp32', 'XiaoZhi'] },
   { name: 'Volume and shortcut deck', ok: 'Realistic', d: 'A slider for each app’s volume, and keys that fire off shortcuts.', n: 'Parts not priced yet', u: ['https://github.com/omriharel/deej', 'deej'] },
   { name: 'Split-flap board', ok: 'Realistic', d: 'Clattering flaps spell out the time or a message, like the old airport boards.', n: 'Parts not priced yet', u: ['https://github.com/scottbez1/splitflap', 'Splitflap'] },
   { name: 'Drone flight controller', ok: 'Realistic on the bench', d: 'A Pico and a motion sensor hold a quadcopter level, in code you write. Flying one has its own rules, below.', n: 'Parts not priced yet', u: ['https://github.com/TimHanewich/scout', 'Scout'] },
