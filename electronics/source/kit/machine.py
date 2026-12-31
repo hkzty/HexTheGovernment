@@ -104,6 +104,8 @@ class I2S:
     def readinto(self, b): return _sim.i2sin(self._i, addressof(b), len(b))
     def write(self, b): return _sim.i2sout(self._i, addressof(b), len(b))
     def irq(self, h): _no("I2S.irq")
+    @staticmethod
+    def shift(*, buf, bits, shift): _sim.shift(addressof(buf), len(buf), shift)
     def deinit(self): _sim.i2s(self._i, -1, -1, 0, 0, 0, 0)
 def SoftI2C(*a, **k): _no("SoftI2C")
 def SoftSPI(*a, **k): _no("SoftSPI")

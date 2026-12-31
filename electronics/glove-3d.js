@@ -1,6 +1,6 @@
 // The VR glove in 3D: the hand, its strings, dials, stops and switch board.
 import * as T from './three.bundle.js?v=05751dcd';
-import { finger, NAMES } from './glove-core.js?v=d6638892';
+import { finger, NAMES } from './glove-core.js?v=76983cb7';
 const F = -8, D = Math.PI / 180, E3 = [' signal', ' +', ' −'], V = ([x, y, z]) => new T.Vector3(x, -z, y); // palm down
 export default {
   make: {

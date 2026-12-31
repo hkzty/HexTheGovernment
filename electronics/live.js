@@ -9,7 +9,7 @@ export function live({ el, load, S, redraw, worker, check, MAIN, starting, keys 
   const enable = () => { el.querySelectorAll('[data-b],[data-live]').forEach((x) => (x.disabled = !on)); $('on').textContent = on ? 'Switch off' : 'Switch it on'; $('on').classList.toggle('k', !on); }, kill = () => { clearInterval(dog); w?.terminate(); w = null; }, halt = (x) => { if (on && x) big(false); free(); on = false; kill(); enable(); say(x); }, clear = (x) => { halt(x || ''); lines = []; used = false; onClear(); $('log').textContent = 'Not started.'; };
   const hold = () => { const h = !shown || document.hidden; if (h) free(); if (w) { seen = performance.now(); w.postMessage({ hold: h }); } }; document.addEventListener('visibilitychange', hold); const print = (t) => { if (lines.length > 300) lines.shift(); lines.push(t); $('log').textContent = lines.join('\n'); $('log').scrollTop = 1e6; };
   $('on').onclick = async () => {
-    if (on) { big(false); return clear('Off.'); } if (matchMedia('(max-width:899px)').matches) big(true); clear(); const h = check(b()); if (h.no) return big(false), say(h.no); $('on').disabled = true;
+    if (on) { big(false); return clear('Off.'); } if (matchMedia('(max-width:899px)').matches) big(true); clear(); $('on').disabled = true; const h = await check(b()); if (h.no) return ($('on').disabled = false), big(false), say(h.no);
     try {
       if (!wasm) { say('Loading MicroPython, 0.3 MB…'); const [f] = await load('micropython.json'); wasm = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
       const me = (w = worker()); on = used = true; seen = performance.now(); let up = false; say(starting); enable();
@@ -19,7 +19,7 @@ export function live({ el, load, S, redraw, worker, check, MAIN, starting, keys 
         if (w !== me) return; if (!m.line) seen = performance.now(); if (m.fail) return halt('The simulator stopped: ' + m.fail.split('\n')[0]); if (m.up) { up = true; if (!shown) hold(); } if (m.line) print(`${m.line[0].toFixed(2).padStart(6)}  ${m.line[1]}`); onMsg(m, say);
         if (m.done) { if (m.done === 'finished') return halt('The program ended by itself. ' + (m.why || lines.at(-1)?.slice(8) || '')); print('\n' + m.err); const ls = m.err.trim().split('\n'), line = [...m.err.matchAll(/main\.py", line (\d+)/g)].pop()?.[1]; halt(`The program stopped${line ? ' on line ' + line : ''}: ${ls.at(-1)}`); }
       };
-      me.postMessage({ wasm, hw: h.hw, code: b().code ?? MAIN, set: b().set });
+      me.postMessage({ wasm, hw: h.hw, code: b().code ?? MAIN, set: { ...b().set, ...h.set } });
     } catch (e) { halt('The simulator couldn’t start: ' + e.message.split('\n')[0]); } $('on').disabled = false;
   };
   let later; C.oninput = () => { b().code = C.value; clearTimeout(later); later = setTimeout(() => { if (on) clear('The program changed. Switch it on again.'); redraw(1); }, 350); }; C.onkeydown = (e) => { if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !matchMedia('(pointer:coarse)').matches) { const a = C.selectionStart; e.preventDefault(); C.setRangeText('    ', a, C.selectionEnd, 'end'); C.oninput(); } if (e.key === 'Escape') C.blur(); };
