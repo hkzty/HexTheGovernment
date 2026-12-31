@@ -195,7 +195,20 @@
      rain and never start the loop. */
   const mq = (q) => (window.matchMedia ? window.matchMedia(q) : { matches: false });
   const reduceMotion = mq('(prefers-reduced-motion: reduce)');
-  let stillOnly = reduceMotion.matches;
+  /* Some browsers report "reduce" when the visitor never asked for it (Brave
+     on the owner's machines does), which leaves one still frame and looks
+     like broken rain. ?forcemotion=1 on any page turns the moving rain on for
+     that browser and remembers it; ?forcemotion=0 forgets it again. Nobody
+     who has not opened such a link sees any change. */
+  const FORCE_KEY = 'htg_forceMotion';
+  let forceMotion = false;
+  try {
+    const q = new URLSearchParams(window.location.search).get('forcemotion');
+    if (q === '1') { forceMotion = true; localStorage.setItem(FORCE_KEY, '1'); }
+    else if (q === '0') localStorage.removeItem(FORCE_KEY);
+    else forceMotion = localStorage.getItem(FORCE_KEY) === '1';
+  } catch (e) { /* storage blocked: the link still works for this page view */ }
+  let stillOnly = reduceMotion.matches && !forceMotion;
 
   /* ---- The rain notices the visitor ----------------------------------------
      Columns near the pointer run 9.3× faster, and glyphs close to it get
@@ -548,7 +561,7 @@
   }
 
   const onReduceMotionChange = () => {
-    stillOnly = reduceMotion.matches;
+    stillOnly = reduceMotion.matches && !forceMotion;
     stop();
     resize();   // repaints as a still frame or a clear ground, per the new mode
     start();    // no-op while stillOnly
