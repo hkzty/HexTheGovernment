@@ -1,8 +1,14 @@
+import { MAIN } from './robot-program.js';
 const W = (u, m) => m.map(([a, p]) => [u, a, 'pico', p]);
 export const oledWires = (u = 'oled') => W(u, [['GND', 'GND#38'], ['VCC', '3V3(OUT)'], ['SCL', 'GP5'], ['SDA', 'GP4']]);
 const P = (...ids) => ids.map((id) => ({ uid: ['ws_lora_915', 'ws_lora_868'].includes(id) ? 'lora' : /^ant/.test(id) ? 'ant' : /^box/.test(id) ? 'box' : /^lipo/.test(id) ? 'bat' : id, id }));
+const RU = { kit_phi: 'kit', kit_k1090: 'kit', drv8833: 'drv', drv8833_pol: 'drv', l298n: 'drv', rcwl1601: 'eyes', hcsr04: 'eyes', reg5: 'reg', aa_alk: 'bat', aa_nimh: 'bat' };
+export const ROBOT_WIRES = [['bat', '+', 'drv', 'VM'], ['bat', '-', 'drv', 'GND'], ['bat', '+', 'reg', 'VIN'], ['bat', '-', 'reg', 'GND'], ['reg', 'VOUT', 'pico', 'VSYS'], ['reg', 'GND', 'pico', 'GND#38'], ['drv', 'AIN1', 'pico', 'GP6'], ['drv', 'AIN2', 'pico', 'GP7'], ['drv', 'BIN1', 'pico', 'GP8'], ['drv', 'BIN2', 'pico', 'GP9'], ['drv', 'SLP', 'pico', '3V3(OUT)'], ['eyes', 'Vcc', 'pico', '3V3(OUT)'], ['eyes', 'Gnd', 'pico', 'GND#3'], ['eyes', 'Trig', 'pico', 'GP3'], ['eyes', 'Echo', 'pico', 'GP2'], ['drv', 'AOUT1', 'kit', 'L+'], ['drv', 'AOUT2', 'kit', 'L-'], ['drv', 'BOUT1', 'kit', 'R+'], ['drv', 'BOUT2', 'kit', 'R-']];
+const RP = (...ids) => ids.map((id) => ({ uid: RU[id] || id, id })), set = { tx: 11, duty: 1 };
 export const PRESETS = {
   node: { name: 'Mesh node', parts: P('pico', 'ws_lora_915', 'oled', 'button', 'lipo_600', 'lead_ipex_sma', 'ant_915', 'box_jay', 'jumpers', 'usb'), stack: true, wires: [...oledWires(), ['button', 'A', 'pico', 'GP17'], ['button', 'B', 'pico', 'GND#23']], set: { tx: 11, duty: 1 } },
   wrong: { name: 'Same node, seven mistakes', parts: P('pico', 'ws_lora_868', 'oled', 'button', 'lipo_1100', 'ant_433', 'box_jay', 'jumpers', 'usb'), stack: true, wires: [['oled', 'GND', 'pico', 'GND#38'], ['oled', 'VCC', 'pico', 'VBUS'], ['oled', 'SCL', 'pico', 'GP4'], ['oled', 'SDA', 'pico', 'GP5'], ['button', 'A', 'pico', 'GP16'], ['button', 'B', 'pico', 'GND#23']], set: { tx: 22, duty: 1 } },
   ready: { name: 'Ready-made kit', parts: P('xiao_kit', 'lipo_1100', 'lead_ipex_sma', 'ant_915', 'box_jay'), stack: false, wires: [], set: { tx: 11, duty: 1 } },
+  robot: { type: 'robot', name: 'Two-wheel robot', parts: RP('pico', 'kit_phi', 'drv8833', 'rcwl1601', 'reg5', 'aa_alk', 'bb400', 'jmm', 'jmf', 'usb'), wires: ROBOT_WIRES, set, code: MAIN },
+  robotwrong: { type: 'robot', name: 'Same robot, five mistakes', parts: RP('pico', 'kit_phi', 'drv8833', 'hcsr04', 'reg5', 'aa_alk', 'bb400', 'jmm', 'jmf', 'usb'), wires: ROBOT_WIRES.filter((w) => w[1] !== 'SLP').map((w) => (w[0] === 'reg' && w[1] === 'VOUT' ? ['bat', '+', 'pico', 'VSYS'] : w[1] === 'Vcc' ? ['eyes', 'Vcc', 'reg', 'VOUT'] : w[1] === 'BOUT1' ? ['drv', 'BOUT1', 'kit', 'R-'] : w[1] === 'BOUT2' ? ['drv', 'BOUT2', 'kit', 'R+'] : w[1] === 'Trig' ? ['eyes', 'Trig', 'pico', 'GP4'] : w)), set, code: MAIN },
 };

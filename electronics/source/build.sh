@@ -6,3 +6,5 @@ const b=Buffer.alloc(hi-lo,255);for(const[a,d]of m)d.copy(b,a-lo);const gz=requi
 fs.writeFileSync("site/data/firmware.json",JSON.stringify([{name:"firmware-pico-2.7.26.54e0d8d.uf2",version:"2.7.26.54e0d8d",licence:"GPL-3.0",source:"https://github.com/meshtastic/firmware/tree/v2.7.26.54e0d8d",base:lo,size:b.length,gz:gz.toString("base64")}]));
 fs.writeFileSync("site/data/setups.json",JSON.stringify(["a","b","c"].map(k=>JSON.parse(fs.readFileSync(`sim/fs-${k}.json`)))));console.log(lo.toString(16),b.length,gz.length)'
 ls -la site site/data
+cp sim/robot/core.mjs site/robot-core.js; node sim/robot/build.mjs
+node -e 'const fs=require("fs");fs.writeFileSync("site/robot-program.js","// The program the robot runs, the same file you would put on a real Pico.\nexport const MAIN = "+JSON.stringify(fs.readFileSync("sim/robot/main.py","utf8")).replace(/\\n/g,"\\n\\\n")+";\n")'
