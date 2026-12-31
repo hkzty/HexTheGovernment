@@ -1,5 +1,5 @@
 // Checks for the smart knob, and the wiring its simulator gets. Pure functions, no page code.
-import { hardware as base, pinsIn } from './pocket-checks.js?v=996c0f96';
+import { hardware as base, pinsIn } from './pocket-checks.js?v=9eb6b9fc';
 export const SCREEN = { CLK: ['SCLK', 'CLK'], DIN: ['MOSI', 'DIN'], CS: ['LCD_CS', 'CS'], DC: ['LCD_DC', 'DC'], RST: ['LCD_RST', 'RST'], BL: ['LCD_BL', 'BL'] };
 const DO = { CLK: 'the clock', DIN: 'the picture data', CS: 'the select line', DC: 'the line that tells commands from picture', RST: 'reset', BL: 'the light' };
 export function hardware(b, cat, pico) {

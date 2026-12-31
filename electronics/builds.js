@@ -1,10 +1,11 @@
-import { MAIN } from './robot-program.js?v=996c0f96';
-import { MAIN as POCKET } from './pocket-program.js?v=996c0f96';
-import { MAIN as CONSOLE } from './console-program.js?v=996c0f96';
-import { MAIN as VR } from './vr-program.js?v=996c0f96';
-import { MAIN as GLASSES } from './glasses-program.js?v=996c0f96';
-import { MAIN as KNOB } from './knob-program.js?v=996c0f96';
-import { KNOB_WIRES, KNOB_PARTS } from './knob.js?v=996c0f96';
+import { MAIN } from './robot-program.js?v=9eb6b9fc';
+import { MAIN as POCKET } from './pocket-program.js?v=9eb6b9fc';
+import { MAIN as CONSOLE } from './console-program.js?v=9eb6b9fc';
+import { MAIN as VR } from './vr-program.js?v=9eb6b9fc';
+import { MAIN as GLASSES } from './glasses-program.js?v=9eb6b9fc';
+import { MAIN as KNOB } from './knob-program.js?v=9eb6b9fc';
+import { KNOB_WIRES, KNOB_PARTS } from './knob.js?v=9eb6b9fc';
+import { PACKS } from './packs.js?v=9eb6b9fc';
 const W = (u, m) => m.map(([a, p]) => [u, a, 'pico', p]);
 export const oledWires = (u = 'oled') => W(u, [['GND', 'GND#38'], ['VCC', '3V3(OUT)'], ['SCL', 'GP5'], ['SDA', 'GP4']]);
 const P = (...ids) => ids.map((id) => ({ uid: ['ws_lora_915', 'ws_lora_868'].includes(id) ? 'lora' : /^ant/.test(id) ? 'ant' : /^box/.test(id) ? 'box' : /^lipo/.test(id) ? 'bat' : id, id }));
@@ -37,3 +38,4 @@ export const PRESETS = {
   knob: { type: 'knob', name: 'Smart knob', parts: KP(...KNOB_PARTS), wires: KNOB_WIRES, set, code: KNOB },
   knobwrong: { type: 'knob', name: 'Same knob, six mistakes', parts: KP(...KNOB_PARTS), wires: KNOB_WIRES.filter((w) => w[1] !== 'EN' && !(w[0] === 'drv' && w[1] === 'GND')).map((w) => (w[0] === 'motor' && w[1] === 'SCL' ? ['motor', 'SCL', 'pico', 'GP4'] : w[0] === 'motor' && w[1] === 'SDA' ? ['motor', 'SDA', 'pico', 'GP5'] : w[0] === 'lcd' && w[1] === 'VCC' ? ['lcd', 'VCC', 'drv', '3.3V'] : w[1] === 'LCD_CS' ? ['lcd', 'LCD_CS', 'pico', 'GP20'] : w[1] === 'LCD_DC' ? ['lcd', 'LCD_DC', 'pico', 'GP17'] : w[1] === 'B (other side)' ? ['keys', w[1], 'pico', '3V3(OUT)'] : w)), set, code: KNOB },
 };
+for (const p of Object.values(PACKS)) Object.assign(PRESETS, p.presets);

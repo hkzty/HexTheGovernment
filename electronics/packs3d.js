@@ -1,5 +1,6 @@
 // 3D shapes and places for the newer builds. H holds the bench's own helpers: T, M, mat, box, cyl, row, pin.
 import * as T from './three.bundle.js?v=05751dcd';
+import quad from './quad-3d.js?v=9eb6b9fc';
 const V = (a) => new T.Vector3(...a), id = () => new T.Quaternion(), spin = (x, y, z, a) => new T.Quaternion().setFromAxisAngle(new T.Vector3(x, y, z), a);
 const ghost = (o = 0.13) => new T.MeshStandardMaterial({ color: 0xdfe6e9, transparent: true, opacity: o, depthWrite: false }), line = () => new T.LineBasicMaterial({ color: 0xffffff });
 const glassBox = (l, h, w, p) => { const g = new T.Group(), a = new T.Mesh(new T.BoxGeometry(l, h, w), ghost()); g.add(a, new T.LineSegments(new T.EdgesGeometry(a.geometry), line())); g.position.set(...p); return g; };
@@ -26,4 +27,4 @@ const knob = {
   views: { bench: { front: [-14, 178, 158, 20, 0, 0], top: [22, 270, 4, 22, 0, 0], close: [-78, 82, 44, -46, 8, -36] }, built: { use: [-18, 146, 126, 2, 10, 0], front: [-40, 146, 140, 2, 10, 0], top: [2, 240, 6, 2, 0, 0], close: [-92, 112, 86, -46, 26, 0] } },
   lift: (i) => 2.5 + (i % 4) * 1.2, apart: 1.25,
 };
-export const PACK3D = { knob };
+export const PACK3D = { knob, quad };
