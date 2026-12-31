@@ -1,9 +1,9 @@
 // The four-legged robot: its Walk it tab, its wires and what the page says about it.
-import { live, lab, dots, eye, shape } from './live.js?v=69dcdebc';
-import { hardware, run, JOINTS } from './quad-checks.js?v=69dcdebc';
-import { OLED_W, BTN_W, BASICS, SET, spoil } from './kit-checks.js?v=69dcdebc';
-import { MAIN } from './quad-program.js?v=69dcdebc';
-import { leg, HIP, ROOM, GOAL, BALL } from './quad-core.js?v=69dcdebc';
+import { live, lab, dots, eye, shape } from './live.js?v=1bb53f1b';
+import { hardware, run, JOINTS } from './quad-checks.js?v=1bb53f1b';
+import { OLED_W, BTN_W, BASICS, SET, spoil } from './kit-checks.js?v=1bb53f1b';
+import { MAIN } from './quad-program.js?v=1bb53f1b';
+import { leg, HIP, ROOM, GOAL, BALL } from './quad-core.js?v=1bb53f1b';
 const PARTS = [['pico', 'picow'], ['servos', 'servo8'], ['bat', 'aa_nimh'], ['box4', 'box4aa'], ['oled', 'oled'], ['keys', 'btn2'], ['cap', 'caps']].map(([uid, id]) => ({ uid, id })).concat(BASICS);
 export const WIRES = [['bat', '+', 'pico', 'VSYS'], ['bat', '-', 'pico', 'GND#38'], ...JOINTS.flatMap(([n], i) => [['servos', n + ' signal', 'pico', 'GP' + (6 + i)], ['servos', n + ' +', 'bat', '+'], ['servos', n + ' −', 'bat', '-']]), ['cap', '+', 'bat', '+'], ['cap', '−', 'bat', '-'], ...OLED_W, ...BTN_W()];
 const wrong = spoil(WIRES, (w) => (w[1] === 'FL hip signal' ? [w[0], w[1], 'pico', 'GP7'] : w[1] === 'FL foot signal' ? [w[0], w[1], 'pico', 'GP6'] : w[1] === 'FR hip +' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w[1] === 'BR foot −' ? null : w[0] === 'cap' ? ['cap', w[1], 'bat', w[1] === '+' ? '-' : '+'] : w[1] === 'B (other side)' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w));
@@ -30,7 +30,7 @@ export default {
       bench?.pose?.('servos', A);
     };
     const go = (x) => L.post({ say: { go: x } }), press = (k, d) => { if (DRIVE[k]) { clearInterval(beat); const on = Object.keys(DRIVE).find((x) => L.held[x]); if (on) { go(DRIVE[on]); beat = setInterval(() => go(DRIVE[on]), 300); } else go('x'); } else if (d && TRICK.includes(k)) go(k); else if (k === 'a' || k === 'b') bench?.press?.(k, d); };
-    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('quad-worker.js?v=69dcdebc'), starting: 'Starting its Wi-Fi…', keys: { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', 1: 'wave', 2: 'sit', 3: 'pushups', 4: 'dance', x: 'a', z: 'b' }, press,
+    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('quad-worker.js?v=1bb53f1b'), starting: 'Starting its Wi-Fi…', keys: { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', 1: 'wave', 2: 'sit', 3: 'pushups', 4: 'dance', x: 'a', z: 'b' }, press,
       check: (b) => { const h = hardware(b, cat, pico); return !h.brain ? { no: 'Add a Pico first.' } : !h.hw.brain ? { no: 'The Pico never gets safe power, so nothing runs. The Check tab says why.' } : h; },
       onClear: () => { clearInterval(beat); s = o = null; score = 0; bench?.oled(null); paint(); }, onMsg: (m, say) => { if (m.oled) { o = m.oled; bench?.oled(o); } if (m.s) { s = m.s; if (s.goals > score) { score = s.goals; say('Goal! That’s ' + score + '.'); } } if (m.line && /^Ready/.test(m.line[1])) say('Ready. Hold Ahead, or tap a trick.'); if (m.s || m.oled) paint(); } });
     paint(); return { ...L, get on() { return L.on; }, state: () => s };

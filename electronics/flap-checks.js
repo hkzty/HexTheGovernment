@@ -1,5 +1,5 @@
 // Checks for the split-flap display, and the wiring its simulator gets. Pure functions, no page code.
-import { wired, kit } from './kit-checks.js?v=69dcdebc';
+import { wired, kit } from './kit-checks.js?v=1bb53f1b';
 export const FOUR = [1, 2, 3, 4], IN = [1, 2, 3, 4];
 export function hardware(b, cat, pico) {
   const H = wired(b, cat, pico), { hw, at, gp, gnd } = H, mot = H.P('motors'), hall = H.P('halls'), mag = H.P('magnets'), M = mot ? mot.uid + '.' : '?.', S = hall ? hall.uid + '.' : '?.'; Object.assign(H, { mot, hall, mag });

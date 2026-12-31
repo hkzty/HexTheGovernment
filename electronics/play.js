@@ -1,7 +1,7 @@
 // The game console's Play tab. MicroPython runs in a worker in step with the clock, so you play it live.
-import { hardware } from './console-checks.js?v=69dcdebc';
-import { MAIN } from './console-program.js?v=69dcdebc';
-import { W, H } from './console-core.js?v=69dcdebc';
+import { hardware } from './console-checks.js?v=1bb53f1b';
+import { MAIN } from './console-program.js?v=1bb53f1b';
+import { W, H } from './console-core.js?v=1bb53f1b';
 const KEY = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', x: 'a', z: 'b', Enter: 'start', m: 'sound' };
 export function playTab({ $, load, S, cat, pico, bench, redraw }) {
   let wasm = null, w = null, on = false, seen = 0, dog = 0, lines = [], shown = false, held = {}, last = null, ac = null, osc = null, gain = null, noisy = false, tone = 0; const b = () => S().b, cv = $('glcd'), cx = cv.getContext('2d'), box = $('gbox'), say = (x) => ($('gstat').textContent = x);
@@ -28,7 +28,7 @@ export function playTab({ $, load, S, cat, pico, bench, redraw }) {
     if (on) { big(false); return clear('Off.'); } if (matchMedia('(max-width:899px)').matches) big(true); clear(); const h = hardware(b(), cat, pico); if (!h.brain || !h.hw.brain) return big(false), say(h.brain ? 'The Pico never gets safe power, so nothing runs. The Check tab says why.' : 'Add a Pico first.'); if (h.hw.screen && h.hw.screen.drv !== 'ST7789') return big(false), say('This program draws for the 1.69 inch screen. Swap the screen to play it.'); $('gon').disabled = true;
     try {
       if (!wasm) { say('Loading MicroPython, 0.3 MB…'); const [f] = await load('micropython.json'); wasm = new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(f.gz), (x) => x.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
-      const me = (w = new Worker('console-worker.js?v=69dcdebc')); on = true; seen = performance.now(); let up = false, lit = false; say('Starting…'); enable();
+      const me = (w = new Worker('console-worker.js?v=1bb53f1b')); on = true; seen = performance.now(); let up = false, lit = false; say('Starting…'); enable();
       dog = setInterval(() => { if (w !== me || document.hidden) return; if (performance.now() - seen > (up ? 6000 : 20000)) return halt('The program got stuck in a loop with no waiting in it. Its main loop needs a time.sleep_ms, outside any function.'); me.postMessage({ ping: 1 }); }, 1000);
       me.onerror = (e) => w === me && halt('The simulator stopped: ' + (e.message || 'it couldn’t start in this browser'));
       me.onmessage = ({ data: m }) => {

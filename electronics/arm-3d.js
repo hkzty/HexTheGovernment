@@ -1,6 +1,6 @@
 // The copying arm in 3D: the kit, the three dials and the plug.
 import * as T from './three.bundle.js?v=05751dcd';
-import { FLAT } from './arm-core.js?v=69dcdebc';
+import { FLAT } from './arm-core.js?v=1bb53f1b';
 const F = -8, D = Math.PI / 180, N = ['Turn', 'Lift', 'Claw'], E3 = [' signal', ' +', ' −'], spin = (a) => new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), a);
 export default {
   make: {
