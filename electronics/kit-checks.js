@@ -1,10 +1,11 @@
 // What the newer builds' checks share: power, ground, pins the program names, buttons and the small screen. No page code.
-import { hardware as base, pinsIn } from './pocket-checks.js?v=90867817';
+import { hardware as base, pinsIn } from './pocket-checks.js?v=d6638892';
 export { pinsIn };
 /** The wiring as a simulator needs it. A plugpack through a plug adapter counts as a supply, like a battery. */
-export function wired(b, cat, pico) {
+export function wired(b, cat, pico, usb = 0) {
   const H = base(b, cat, pico), { same, gnd, gp, B, brain, hw, at } = H, P = (k) => b.parts.find((p) => cat[p.id].kind === k), plug = P('plug'), jack = P('jack'), J = jack ? jack.uid + '.' : '?.', keys = P('keys'); H.P = P; H.plug = plug; H.jack = jack; H.out = plug && jack ? cat[plug.id].out : 0;
   H.jackCommon = !!jack && gnd(J + '-'); const onJack = (k) => H.out && same(k, J + '+'); if (!H.bat && onJack(B + 'VSYS')) { H.vsys = H.jackCommon ? H.out : 0; hw.vsys = H.vsys; hw.brain = brain && H.vsys >= 1.8 && H.vsys <= 5.5 ? 1 : 0; }
+  if (usb && brain && !H.vsys && !H.gnd(B + 'VSYS')) { H.vsys = 5; hw.vsys = 5; hw.brain = 1; } // it runs from its USB plug
   const v0 = H.volts; H.volts = (k) => (gnd(k) ? 0 : onJack(k) ? H.out : v0(k)); H.main = (k) => (H.bat && H.batt(k)) || !!onJack(k); H.mainV = H.bat ? cat[H.bat.id].pack.v : H.out; H.mainCommon = H.bat ? H.common : jack ? H.jackCommon : false; H.minus = (k) => (H.bat && same(k, H.bat.uid + '.-')) || (jack && same(k, J + '-'));
   hw.wifi = brain && cat[brain.id].wifi ? 1 : 0; hw.keys = {}; if (keys) for (const n of cat[keys.id].pins.map((p) => p[0]).filter((n) => !/other side/.test(n))) { const x = `${keys.uid}.${n}`, y = `${x} (other side)`; at[n] = gnd(y) ? gp(x) : gnd(x) ? gp(y) : null; if (at[n] != null) hw.keys[n.toLowerCase()] = at[n]; } H.keys = keys; return H;
 }

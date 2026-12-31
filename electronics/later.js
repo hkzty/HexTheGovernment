@@ -1,5 +1,4 @@
 export const LATER = [
-  { name: 'VR glove', ok: 'Realistic', d: 'Strings on five dials read your fingers. Five servos can stop them, so you feel what you hold.', n: 'Parts not priced yet', u: ['https://hackaday.io/project/178243-lucidgloves-vr-haptic-gloves-on-a-budget', 'LucidGloves'] },
   { name: 'Talking AI speaker', ok: 'Realistic', d: 'Hold the button and ask. An AI on your own computer answers out loud.', n: 'Parts not priced yet', u: ['https://github.com/78/xiaozhi-esp32', 'XiaoZhi'] },
   { name: 'Volume and shortcut deck', ok: 'Realistic', d: 'A slider for each app’s volume, and keys that fire off shortcuts.', n: 'Parts not priced yet', u: ['https://github.com/omriharel/deej', 'deej'] },
   { name: 'Split-flap board', ok: 'Realistic', d: 'Clattering flaps spell out the time or a message, like the old airport boards.', n: 'Parts not priced yet', u: ['https://github.com/scottbez1/splitflap', 'Splitflap'] },

@@ -1,9 +1,9 @@
 // The arm that copies you: its Move it tab, its wires and what the page says about it.
-import { live, lab, dots, eye, shape } from './live.js?v=90867817';
-import { hardware, run, JOINTS } from './arm-checks.js?v=90867817';
-import { OLED_W, BTN_W, BASICS, SET, spoil } from './kit-checks.js?v=90867817';
-import { MAIN } from './arm-program.js?v=90867817';
-import { tip, BASE, REACH, FLAT, BIN, BLOCK } from './arm-core.js?v=90867817';
+import { live, lab, dots, eye, shape } from './live.js?v=d6638892';
+import { hardware, run, JOINTS } from './arm-checks.js?v=d6638892';
+import { OLED_W, BTN_W, BASICS, SET, spoil } from './kit-checks.js?v=d6638892';
+import { MAIN } from './arm-program.js?v=d6638892';
+import { tip, BASE, REACH, FLAT, BIN, BLOCK } from './arm-core.js?v=d6638892';
 const PARTS = [['pico', 'pico'], ['arm', 'armkit'], ['dials', 'dial3'], ['plug', 'plug5'], ['jack', 'jack'], ['oled', 'oled'], ['keys', 'btn2'], ['cap', 'caps']].map(([uid, id]) => ({ uid, id })).concat(BASICS);
 export const WIRES = [['jack', '+', 'pico', 'VSYS'], ['jack', '-', 'pico', 'GND#38'], ...JOINTS.flatMap(([n], i) => [['arm', n + ' signal', 'pico', 'GP' + (10 + i)], ['arm', n + ' +', 'jack', '+'], ['arm', n + ' −', 'jack', '-'], ['dials', n + ' left', 'pico', 'GND#28'], ['dials', n + ' middle', 'pico', 'GP' + (26 + i)], ['dials', n + ' right', 'pico', '3V3(OUT)']]), ['cap', '+', 'jack', '+'], ['cap', '−', 'jack', '-'], ...OLED_W, ...BTN_W()];
 const wrong = spoil(WIRES, (w) => (w[1] === 'Turn +' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w[1] === 'Lift −' ? null : w[1] === 'Lift right' ? [w[0], w[1], 'jack', '+'] : w[1] === 'Claw middle' ? [w[0], w[1], 'pico', 'GP22'] : w[1] === 'Claw signal' ? [w[0], w[1], 'pico', 'GP13'] : w[1] === 'A (other side)' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w));
@@ -36,7 +36,7 @@ export default {
     let beat = 0; const ARROW = { left: [0, 1], right: [0, -1], up: [1, 1], down: [1, -1] }, press = (k, d) => { if (k === 'claw') return d && put(2, R[2].value > 500 ? 0 : 1000); if (ARROW[k]) { clearInterval(beat); if (Object.keys(ARROW).some((x) => L.held[x])) beat = setInterval(() => { for (const x in ARROW) if (L.held[x]) { const [i, g] = ARROW[x]; put(i, +R[i].value + g * 14); } }, 30); return; } bench?.press?.(k, d); };
     cv.onpointerdown = (e) => { if (!L.live) return; e.preventDefault(); drag = { x: e.clientX, y: e.clientY, a: +R[0].value, b: +R[1].value }; try { cv.setPointerCapture(e.pointerId); } catch {} }; cv.onpointermove = (e) => { if (!drag) return; const w = cv.getBoundingClientRect().width || 1; put(0, drag.a - ((e.clientX - drag.x) / w) * 1200); put(1, drag.b - ((e.clientY - drag.y) / w) * 1600); }; cv.onpointerup = cv.onpointercancel = () => (drag = null); cv.style.touchAction = 'none';
     $('shift').onclick = () => L.post({ say: { shift: 1 } });
-    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('arm-worker.js?v=90867817'), starting: 'Starting…', keys: { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', c: 'claw', x: 'a', z: 'b' }, press,
+    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('arm-worker.js?v=d6638892'), starting: 'Starting…', keys: { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', c: 'claw', x: 'a', z: 'b' }, press,
       check: (b) => { const h = hardware(b, cat, pico); return !h.brain ? { no: 'Add a Pico first.' } : !h.hw.brain ? { no: 'The Pico never gets safe power, so nothing runs. The Check tab says why.' } : h; },
       onClear: () => { clearInterval(beat); s = o = null; n = 0; R.forEach((r) => (r.value = 500)); bench?.oled(null); paint(); }, onMsg: (m, say) => { if (m.oled) { o = m.oled; bench?.oled(o); } if (m.s) { s = m.s; if (s.n > n) { n = s.n; say(n === 1 ? 'In the box! Now record it with A, then B plays it.' : `That’s ${n} in the box.`); } } if (m.line) { const x = m.line[1]; if (/^Ready/.test(x)) say('Ready. Move the dials.'); else if (/^Recording/.test(x)) say('Recording your moves. A stops.'); else if (/^Saved/.test(x)) say(x + '. B plays it back.'); else if (/^Playing/.test(x)) say(x + '.'); else if (/^Stopped/.test(x)) say('Stopped. It copies you again.'); } if (m.s || m.oled) paint(); } });
     paint(); return { ...L, get on() { return L.on; }, state: () => s, put };

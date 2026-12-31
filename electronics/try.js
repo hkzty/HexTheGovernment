@@ -1,8 +1,8 @@
 // The pocket tool's Try it tab. Python can't be interrupted from outside while it runs, so each press
 // is added to a list and the whole session is worked out again from the start. The past comes out the same.
-import { REMOTES, TAGS, POINTS, REACH } from './pocket-core.js?v=90867817';
-import { hardware } from './pocket-checks.js?v=90867817';
-import { MAIN } from './pocket-program.js?v=90867817';
+import { REMOTES, TAGS, POINTS, REACH } from './pocket-core.js?v=d6638892';
+import { hardware } from './pocket-checks.js?v=d6638892';
+import { MAIN } from './pocket-program.js?v=d6638892';
 const LONG = 150, AFTER = { ir: 1, key: 0.8, tag: 1.2, probe: 2.4 };
 export function tryTab({ $, esc, load, S, cat, pico, bench, redraw, drawOled }) {
   let wasm = null, W = null, dog = 0, on = false, busy = false, ev = [], frames = [], out = [], end = 0, H = 0, t = 0, last = 0, ran = null, shown = null, tag = null, probe = null, raf = 0; const b = () => S().b;
@@ -19,7 +19,7 @@ export function tryTab({ $, esc, load, S, cat, pico, bench, redraw, drawOled }) 
   let hurt = ''; const halt = (x) => { on = false; kill(); enable(); say(x); };
   const kill = () => { clearTimeout(dog); W?.terminate(); W = null; busy = false; };
   const work = () => {
-    kill(); busy = true; const w = (W = new Worker('pocket-worker.js?v=90867817')), hw = hardware(b(), cat, pico).hw; dog = setTimeout(() => W === w && halt('The program got stuck in a loop with no waiting in it. Add a time.sleep.'), 15000);
+    kill(); busy = true; const w = (W = new Worker('pocket-worker.js?v=d6638892')), hw = hardware(b(), cat, pico).hw; dog = setTimeout(() => W === w && halt('The program got stuck in a loop with no waiting in it. Add a time.sleep.'), 15000);
     w.onerror = (e) => W === w && halt('The simulator stopped: ' + (e.message || 'it couldn’t start in this browser'));
     w.onmessage = ({ data: m }) => { if (W !== w) return; if (m.fail) return halt('The simulator stopped: ' + m.fail.split('\n')[0]); if (!m.done) return; kill(); frames = m.frames; out = m.out; end = m.t; ran = m.done; err = m.err || ''; shown = null; if (m.hurt) hurt = `${POINTS[probe]?.name || 'That'} put ${m.hurt.toFixed(1)} V on the Pico’s pin and killed it. The Check tab shows the missing resistor.`; say(t < 0.6 ? 'Starting…' : 'Running.'); last = performance.now(); if (!raf) raf = requestAnimationFrame(loop); };
     w.postMessage({ wasm, hw, events: ev, code: b().code ?? MAIN, limit: H });
