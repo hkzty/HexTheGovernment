@@ -1,5 +1,5 @@
 // What the newer builds' checks share: power, ground, pins the program names, buttons and the small screen. No page code.
-import { hardware as base, pinsIn } from './pocket-checks.js?v=2fd82c4b';
+import { hardware as base, pinsIn } from './pocket-checks.js?v=69dcdebc';
 export { pinsIn };
 /** The wiring as a simulator needs it. A plugpack through a plug adapter counts as a supply, like a battery. */
 export function wired(b, cat, pico, usb = 0) {
@@ -20,7 +20,7 @@ export function kit(b, cat, pico, H = wired(b, cat, pico)) {
     for (let i = 0; i < 29; i++) { const k = B + 'GP' + i; if (N.find(k) == null) continue; const v = H.main(k) ? H.mainV : H.same(k, B + 'VBUS') ? 5 : H.same(k, B + 'VSYS') ? H.vsys || 5 : 0; if (v) say('Voltage', 'bad', `GP${i} is joined to ${v} V. Pico pins take 3.3 V and will be damaged.`, 'Remove that wire.', [brain]); }
   };
   /** The battery or plug that runs the Pico through VSYS. */
-  K.supply = (name) => { const s = bat || H.jack; if (!s) return; if (!H.mainCommon) say('Power', 'bad', `The ${bat ? 'battery’s' : 'plug’s'} minus and the Pico’s ground aren’t joined.`, 'Wire − to any GND.', [s, brain]); else if (!H.main(B + 'VSYS')) say('Power', 'info', 'The Pico runs from its USB plug.', null, [brain]); else if (H.mainV > 5.5) say('Power', 'bad', `${name} put ${H.mainV} V on VSYS. The Pico takes 5.5 V at most.`, bat ? 'Use four rechargeable NiMH cells.' : 'Use a 5 V plug.', [s, brain]); else say('Power', 'ok', `${name} give the Pico ${H.mainV} V at most. It takes 1.8 to 5.5 V, so it needs no regulator.`, null, [s, brain]); };
+  K.supply = (name) => { const s = bat || H.jack; if (!s) return; if (!H.mainCommon) say('Power', 'bad', `The ${bat ? 'battery’s' : 'plug’s'} minus and the Pico’s ground aren’t joined.`, 'Wire − to any GND.', [s, brain]); else if (!H.main(B + 'VSYS')) say('Power', 'info', 'The Pico runs from its USB plug.', null, [brain]); else if (H.mainV > 5.5) say('Power', 'bad', `${name} ${bat ? 'put' : 'puts'} ${H.mainV} V on VSYS. The Pico takes 5.5 V at most.`, bat ? 'Use four rechargeable NiMH cells.' : 'Use a 5 V plug.', [s, brain]); else say('Power', 'ok', `${name} ${bat ? 'give' : 'gives'} the Pico ${H.mainV} V at most. It takes 1.8 to 5.5 V, so it needs no regulator.`, null, [s, brain]); };
   /** A signal wire that must reach the pin the program names. */
   K.take = (p, g, w, label, miss) => { if (g == null) return say('Wiring', 'bad', miss || `${label} isn’t on a Pico pin.`, `Wire it to GP${w ?? '?'}.`, [p]), 0; if (w != null && g !== w) return say('Wiring', 'bad', `${label} is on GP${g}. The program uses GP${w}.`, `Move the wire to GP${w}, or change the number at the top of the program.`, [p]), 0; if (used.has(g)) return say('Wiring', 'bad', `GP${g} is used twice: ${used.get(g)} and ${label}.`, 'Move one of them.', [p]), 0; used.set(g, label); return 1; };
   /** Power and ground of one part. */

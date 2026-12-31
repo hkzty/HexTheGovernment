@@ -1,9 +1,9 @@
 // The VR glove: its Hold it tab, its wires and what the page says about it.
-import { live, lab, eye, shape } from './live.js?v=2fd82c4b';
-import { hardware, run, FINGERS } from './glove-checks.js?v=2fd82c4b';
-import { BTN_W, BASICS, SET, spoil } from './kit-checks.js?v=2fd82c4b';
-import { MAIN } from './glove-program.js?v=2fd82c4b';
-import { finger, touch, THINGS, NAMES } from './glove-core.js?v=2fd82c4b';
+import { live, lab, eye, shape } from './live.js?v=69dcdebc';
+import { hardware, run, FINGERS } from './glove-checks.js?v=69dcdebc';
+import { BTN_W, BASICS, SET, spoil } from './kit-checks.js?v=69dcdebc';
+import { MAIN } from './glove-program.js?v=69dcdebc';
+import { finger, touch, THINGS, NAMES } from './glove-core.js?v=69dcdebc';
 const PARTS = [['pico', 'pico'], ['glove', 'workglove'], ['dials', 'dial5'], ['reel', 'reels'], ['mux', 'mux16'], ['stops', 'servo5'], ['bat', 'aa_nimh'], ['box4', 'box4aa'], ['keys', 'btn2'], ['cap', 'caps']].map(([uid, id]) => ({ uid, id })).concat(BASICS);
 export const WIRES = [['bat', '-', 'pico', 'GND#38'], ...FINGERS.flatMap(([n], i) => [['stops', n + ' signal', 'pico', 'GP' + (6 + i)], ['stops', n + ' +', 'bat', '+'], ['stops', n + ' −', 'bat', '-'], ['dials', n + ' left', 'pico', 'GND#28'], ['dials', n + ' middle', 'mux', 'C' + i], ['dials', n + ' right', 'pico', '3V3(OUT)']]), ['mux', 'VCC', 'pico', '3V3(OUT)'], ['mux', 'GND', 'pico', 'GND#23'], ['mux', 'EN', 'pico', 'GND#23'], ...[0, 1, 2, 3].map((i) => ['mux', 'S' + i, 'pico', 'GP' + (18 + i)]), ['mux', 'SIG', 'pico', 'GP26'], ['cap', '+', 'bat', '+'], ['cap', '−', 'bat', '-'], ...BTN_W()];
 const wrong = spoil(WIRES, (w) => (w[1] === 'EN' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w[1] === 'S0' ? [w[0], w[1], 'pico', 'GP19'] : w[1] === 'S1' ? [w[0], w[1], 'pico', 'GP18'] : w[1] === 'Index +' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w[1] === 'Ring left' ? null : w[1] === 'Little middle' ? [w[0], w[1], 'mux', 'C5'] : w[1] === 'B (other side)' ? [w[0], w[1], 'pico', '3V3(OUT)'] : w));
@@ -28,7 +28,7 @@ export default {
     };
     const mark = () => $('things').querySelectorAll('button').forEach((x) => x.classList.toggle('down', x.dataset.k === thing)); $('things').onclick = (e) => { const k = e.target.dataset?.k; if (!k || !L.live) return; thing = k; cracked = false; mark(); L.post({ say: { thing: k } }); paint(); };
     const press = (k, d) => { if (k in POSE) { const on = Object.keys(POSE).find((x) => L.held[x]); return L.post({ say: { f: on ? POSE[on] : [0, 0, 0, 0, 0] } }); } bench?.press?.(k, d); };
-    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('glove-worker.js?v=2fd82c4b'), starting: 'Starting…', keys: { f: 'fist', g: 'point', h: 'pinch', x: 'a', z: 'b' }, press,
+    const L = live({ el, load, S, redraw, MAIN, worker: () => new Worker('glove-worker.js?v=69dcdebc'), starting: 'Starting…', keys: { f: 'fist', g: 'point', h: 'pinch', x: 'a', z: 'b' }, press,
       check: (b) => { const h = hardware(b, cat, pico); return !h.brain ? { no: 'Add a Pico first.' } : !h.hw.brain ? { no: 'The Pico never gets safe power, so nothing runs. The Check tab says why.' } : h; },
       onClear: () => { s = null; thing = 'none'; cracked = false; mark(); paint(); }, onMsg: (m, say) => { if (m.s) { s = m.s; if (s.crack && !cracked) { cracked = true; say('You crushed the egg. Nothing stopped your fingers.'); } } if (m.line) { const x = m.line[1]; if (/^Ready|^Learning/.test(x)) say('Hold “Make a fist” for a second, then let go, so it learns your hand.'); else if (/^It knows/.test(x)) say('It knows your hand. Pick something and grab it.'); else if (/^Stops/.test(x)) say(x + '.'); } if (m.s) paint(); } });
     mark(); paint(); return { ...L, get on() { return L.on; }, state: () => s };

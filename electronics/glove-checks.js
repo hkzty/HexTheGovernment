@@ -1,5 +1,5 @@
 // Checks for the VR glove, and the wiring its simulator gets. Pure functions, no page code.
-import { wired, kit } from './kit-checks.js?v=2fd82c4b';
+import { wired, kit } from './kit-checks.js?v=69dcdebc';
 export const FINGERS = [['Thumb', 'THUMB'], ['Index', 'INDEX'], ['Middle', 'MIDDLE'], ['Ring', 'RING'], ['Little', 'LITTLE']];
 export function hardware(b, cat, pico) {
   const H = wired(b, cat, pico, 1), { hw, at, gp, gnd, same } = H, sv = H.P('stops'), dials = H.P('dials'), mux = H.P('mux'), cap = H.P('cap'), M = sv ? sv.uid + '.' : '?.', U = dials ? dials.uid + '.' : '?.', X = mux ? mux.uid + '.' : '?.'; Object.assign(H, { stops: sv, dials, mux, cap });
